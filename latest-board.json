@@ -1,51 +1,51 @@
 {
-  "version": "0.1.2",
+  "version": "0.1.3",
   "notes": "Installers and signed auto-updater bundles for **Luminis Board** (Windows, macOS, Linux).",
-  "pub_date": "2026-12-09T02:08:29.998Z",
+  "pub_date": "2026-12-21T06:08:36.423Z",
   "platforms": {
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1lSR0NSRGNkd0w4bkkvdXZXYmZJQ1lkNVZBc0JXWTNnNm1YMk9DdVFac2NqTW1oeEo1Mi8xK2hyNEpwQ2tWNFUxSVRHSzd0RmthMXFMeU9DeU5wQWd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgxNzY0CWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuMl9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMS4yCklYbFBadTdtK0R1a2RZNUFkYWRNaXg2Vzl1Y016ekN1cjlvb3hpbXIrZHNZd2lITktNaUM2NWtxNm5YYUZQZFlBRWFFd0NjbTQ3NjIrajV0akh2T0NBPT0K",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_0.1.2_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1kwQ0ZzWjVlalM1MlUzUXZyMEFtT0lvMUJuYm5uQkxGanV6Slh0b2lOWTlsZVVmSW54VFVFWkVhZkhoa1htR09lTFN6UzRrV3l3UXl5dmg4V0ZZQUFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMDk2CWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuM19hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMS4zCm1PWXdBK3I1S0E2OWtLc04xODZjS25hV3BGZHN5cnhCMWFaZXphR0l0dlk1SUIwenFTaEEwWDBvZTEvSmVTWjVwOFZJWGFTWFl4MWlzbGZXYUNqN0R3PT0K",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_0.1.3_amd64.AppImage"
     },
     "linux-x86_64-appimage": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1lSR0NSRGNkd0w4bkkvdXZXYmZJQ1lkNVZBc0JXWTNnNm1YMk9DdVFac2NqTW1oeEo1Mi8xK2hyNEpwQ2tWNFUxSVRHSzd0RmthMXFMeU9DeU5wQWd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgxNzY0CWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuMl9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMS4yCklYbFBadTdtK0R1a2RZNUFkYWRNaXg2Vzl1Y016ekN1cjlvb3hpbXIrZHNZd2lITktNaUM2NWtxNm5YYUZQZFlBRWFFd0NjbTQ3NjIrajV0akh2T0NBPT0K",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_0.1.2_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1kwQ0ZzWjVlalM1MlUzUXZyMEFtT0lvMUJuYm5uQkxGanV6Slh0b2lOWTlsZVVmSW54VFVFWkVhZkhoa1htR09lTFN6UzRrV3l3UXl5dmg4V0ZZQUFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMDk2CWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuM19hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMS4zCm1PWXdBK3I1S0E2OWtLc04xODZjS25hV3BGZHN5cnhCMWFaZXphR0l0dlk1SUIwenFTaEEwWDBvZTEvSmVTWjVwOFZJWGFTWFl4MWlzbGZXYUNqN0R3PT0K",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_0.1.3_amd64.AppImage"
     },
     "linux-x86_64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2RTak96NFVqa1FHblMrZUd4VHlQOFgvQThzaG5CdXZqVVVaMHc4ckxEZ1greGR2NXAyQVFTSVhlMGZpSDk4MURuQTBrN1NTSjR5Vlc1WVpyckVBL1FvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgxNzY0CWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuMl9hbWQ2NC5kZWIJdmVyc2lvbjowLjEuMgpQYkRrU1VGb1FUbFQ1citabGxIYXdEQ2tnTUJrWVZEVXZjVGRDZFF1ZVlvTGZ1cmdxR2hvR3pVMFpqd3RBT2JGbGdidjczWElqNUpXQit3bW9ZbFFDQT09Cg==",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_0.1.2_amd64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1NVMnNWc2lrWTQvZ2tldjFmNjJDVjFydldKd1IwVlE4NkJleFE4YUNxd2ZSUkpOMDhybXVTYnJpbnV3SmxGQWJFd3RRN3gvOU9ucStzMzZvZ2NwMVE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMDk2CWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuM19hbWQ2NC5kZWIJdmVyc2lvbjowLjEuMwozRzd3YWp2WlJ4T2FwR1dMZExDV3VlYXZhRlc1WjJPcGNYMDdaT2JaL3lyZi9UbzZ2WDR2aldYSXRCYzlzRk1OS1NBL21SSk9CcHFtcDFTS3kyMmVBQT09Cg==",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_0.1.3_amd64.deb"
     },
     "linux-x86_64-rpm": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1U5aHlEMnNudEd6aTlpeWdtMFZZeE9QUHl2L1h2N3M0eVdnSTNaRXFWbnZXNEU1Rld1K3JUUExyWDUxbkM0QlhFUW1vNW10eTQwNEhlOE9rYzF1b2drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgxNzY0CWZpbGU6THVtaW5pcyBCb2FyZC0wLjEuMi0xLng4Nl82NC5ycG0JdmVyc2lvbjowLjEuMgo2dktjMlE0aE9jSlZQY094OXY3YWFzN1MzVXBPTGVrRUtoK2I4UjcwaEI0UXZYQWRuNjlJWVBGbVNmSlVhVGlSVmhaMnRLenYraGpFekJTUnk5SlRBQT09Cg==",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board-0.1.2-1.x86_64.rpm"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2NlRVptRnNGZXRsZWFCcTM2dTJxcHd3TkxLb056MGcybFdLTW1sKytwTUYrTUNOcDF4cEhDakxxNnk2bFVsVUY2eUx5SlJaSWo3VUtrNmVBdjE0VXd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMDk2CWZpbGU6THVtaW5pcyBCb2FyZC0wLjEuMy0xLng4Nl82NC5ycG0JdmVyc2lvbjowLjEuMwpkNDFZZVBDKzRkSHVBbmRhOUU0bHlqbGZPSVZNOE5yelVkUmlEZkVabUZWWmRIZHVablFOZmVnMmxSWjVUQmNvSFo4bnhRV3U0SGZ3NWhuRUg1N0FBUT09Cg==",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board-0.1.3-1.x86_64.rpm"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1g3VFJHZjdJVHcxTWRMUGZhK0hTeGI4M2hzRm1aeTYrcE9uN1k0VDZEQjV4RnpYUGFOU2NFWmFISWZCUk1SdHdNa3VlRGVYc2UvM3I5aEVpVkdHUkFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgxNzc1CWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuMl94NjRfZW4tVVMubXNpCXZlcnNpb246MC4xLjIKN21nMW4wTWRFYWg1RytKeGlUY09CK1JRWUxjcjV0b2FYcmV0NmIvWkdrS1N5WGJsU21zVWNUUkRrbTdaRGYyblN1VGNxaWIrdGRRT2ltVmF1cTliQ1E9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_0.1.2_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1VxR1E4Nk95OVFWZXB0NWdJM1Y1c0pWdis2SERIUVV1QnRlNkNqNWE3blB2dkpKZkZwZVZNdFJMaUVoUUZSVjNtOW9rTzlQc1hmMnZ6R1ZJbjJ2dXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMjYxCWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuM194NjRfZW4tVVMubXNpCXZlcnNpb246MC4xLjMKOTAydktjVng4aG5aWlJsYTIxU3oxTHFJSXFyYS8zQnI1YnF4QUM4bzZNUlpuRUpDUVhKNXlONnFRQTE0RCsvNHZ2MFU2cU5BSUhYZC8rQzF2Q1hDQXc9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_0.1.3_x64_en-US.msi"
     },
     "windows-x86_64-msi": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1g3VFJHZjdJVHcxTWRMUGZhK0hTeGI4M2hzRm1aeTYrcE9uN1k0VDZEQjV4RnpYUGFOU2NFWmFISWZCUk1SdHdNa3VlRGVYc2UvM3I5aEVpVkdHUkFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgxNzc1CWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuMl94NjRfZW4tVVMubXNpCXZlcnNpb246MC4xLjIKN21nMW4wTWRFYWg1RytKeGlUY09CK1JRWUxjcjV0b2FYcmV0NmIvWkdrS1N5WGJsU21zVWNUUkRrbTdaRGYyblN1VGNxaWIrdGRRT2ltVmF1cTliQ1E9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_0.1.2_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1VxR1E4Nk95OVFWZXB0NWdJM1Y1c0pWdis2SERIUVV1QnRlNkNqNWE3blB2dkpKZkZwZVZNdFJMaUVoUUZSVjNtOW9rTzlQc1hmMnZ6R1ZJbjJ2dXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMjYxCWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuM194NjRfZW4tVVMubXNpCXZlcnNpb246MC4xLjMKOTAydktjVng4aG5aWlJsYTIxU3oxTHFJSXFyYS8zQnI1YnF4QUM4bzZNUlpuRUpDUVhKNXlONnFRQTE0RCsvNHZ2MFU2cU5BSUhYZC8rQzF2Q1hDQXc9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_0.1.3_x64_en-US.msi"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1RjNUpIL0QrckVqVU5oZkdNbDVMS1VENkRyR0JtTUJuZTByVVJUaGR1anI1dDR0WHV6Yk5PdzN2d0hyTDlKZ0RkaHUwUk5TREpZeVRKT3RkTmFCMmdBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgxNzc1CWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4xLjIKRzdUWTQrKzFibkpuakFLNnF1d3FKWDg5Tm96bk1XcmU2VmpiQzcwS3dSZTd3QmNqa0JUR2ZwVEdjajdhZFhNZ3o5UDRvTmhjc1I5bmFPVzJGQ1pyQmc9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_0.1.2_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2JuNCs2MnVFNi9UeHZ5aGh4dWZyUnJaN0w1QzRaZXdiVEx1SUZNeEZ3UCtwSkRNd1BnRnFXTHNwZVdCSjRnY0xrOG1laGdKNzJsclFKODg5TURaeEFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMjYxCWZpbGU6THVtaW5pcyBCb2FyZF8wLjEuM194NjQtc2V0dXAuZXhlCXZlcnNpb246MC4xLjMKWk0wRmorUmtraDNmeisrMVNqY2F3endNK01DaHliUFlJQUxkaTRFYnhDOFp6ZWFXVzNxTUoybEtQejBsU2ZnYUpZdzNrZGhDRStjZHM1dk95OHVUQmc9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_0.1.3_x64-setup.exe"
     },
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2JCaDdvWjYzK2FUSjhVZFhpTTNSV3dUVklDdThvTGRQREtVZ2czTWc2OTlxM2cvVk9nNmNtbDNwOWVSdisveGJ0MC9UM3doL0EzT1V0eHlPdXR1ZWdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgyMTA1CWZpbGU6THVtaW5pcyBCb2FyZC5hcHAudGFyLmd6CXZlcnNpb246MC4xLjIKQzc2OUhFQnNOQjVEU1RhNnRubU1zcjZXVFBodTZTNHBlUnVRRmgxYkxUZmZtcElMQ21vVDNYYUl1Z0RKSlJ2UGlyL2xLR1NjQ0ZrVE03ODk3d3dDREE9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1MreGw5RGY2VVdmRXBvWGR4ZmE4OEhIaWw4cDFIbVlvN25sRUVjM3hzZ2FteGkzakt6dkJBNG51Zk0rc3d4N0NrbVVWZk1OQmQ3NHdFVTduK0lZWGdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMzExCWZpbGU6THVtaW5pcyBCb2FyZC5hcHAudGFyLmd6CXZlcnNpb246MC4xLjMKdGZxcWpac3l4ZmJIR2Z5emU5ejA5U0NVRG9DYS9FRjlUbnhhcEd5RmYyaWlGNWNFMWJJWVMyT20zQTZ4YmgzaDJqWFhIK0IrL0RTcTJ4dzVsRWUyRGc9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_universal.app.tar.gz"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2JCaDdvWjYzK2FUSjhVZFhpTTNSV3dUVklDdThvTGRQREtVZ2czTWc2OTlxM2cvVk9nNmNtbDNwOWVSdisveGJ0MC9UM3doL0EzT1V0eHlPdXR1ZWdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgyMTA1CWZpbGU6THVtaW5pcyBCb2FyZC5hcHAudGFyLmd6CXZlcnNpb246MC4xLjIKQzc2OUhFQnNOQjVEU1RhNnRubU1zcjZXVFBodTZTNHBlUnVRRmgxYkxUZmZtcElMQ21vVDNYYUl1Z0RKSlJ2UGlyL2xLR1NjQ0ZrVE03ODk3d3dDREE9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1MreGw5RGY2VVdmRXBvWGR4ZmE4OEhIaWw4cDFIbVlvN25sRUVjM3hzZ2FteGkzakt6dkJBNG51Zk0rc3d4N0NrbVVWZk1OQmQ3NHdFVTduK0lZWGdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMzExCWZpbGU6THVtaW5pcyBCb2FyZC5hcHAudGFyLmd6CXZlcnNpb246MC4xLjMKdGZxcWpac3l4ZmJIR2Z5emU5ejA5U0NVRG9DYS9FRjlUbnhhcEd5RmYyaWlGNWNFMWJJWVMyT20zQTZ4YmgzaDJqWFhIK0IrL0RTcTJ4dzVsRWUyRGc9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_universal.app.tar.gz"
     },
     "darwin-aarch64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2JCaDdvWjYzK2FUSjhVZFhpTTNSV3dUVklDdThvTGRQREtVZ2czTWc2OTlxM2cvVk9nNmNtbDNwOWVSdisveGJ0MC9UM3doL0EzT1V0eHlPdXR1ZWdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgyMTA1CWZpbGU6THVtaW5pcyBCb2FyZC5hcHAudGFyLmd6CXZlcnNpb246MC4xLjIKQzc2OUhFQnNOQjVEU1RhNnRubU1zcjZXVFBodTZTNHBlUnVRRmgxYkxUZmZtcElMQ21vVDNYYUl1Z0RKSlJ2UGlyL2xLR1NjQ0ZrVE03ODk3d3dDREE9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1MreGw5RGY2VVdmRXBvWGR4ZmE4OEhIaWw4cDFIbVlvN25sRUVjM3hzZ2FteGkzakt6dkJBNG51Zk0rc3d4N0NrbVVWZk1OQmQ3NHdFVTduK0lZWGdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMzExCWZpbGU6THVtaW5pcyBCb2FyZC5hcHAudGFyLmd6CXZlcnNpb246MC4xLjMKdGZxcWpac3l4ZmJIR2Z5emU5ejA5U0NVRG9DYS9FRjlUbnhhcEd5RmYyaWlGNWNFMWJJWVMyT20zQTZ4YmgzaDJqWFhIK0IrL0RTcTJ4dzVsRWUyRGc9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_universal.app.tar.gz"
     },
     "darwin-x86_64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2JCaDdvWjYzK2FUSjhVZFhpTTNSV3dUVklDdThvTGRQREtVZ2czTWc2OTlxM2cvVk9nNmNtbDNwOWVSdisveGJ0MC9UM3doL0EzT1V0eHlPdXR1ZWdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzgyMTA1CWZpbGU6THVtaW5pcyBCb2FyZC5hcHAudGFyLmd6CXZlcnNpb246MC4xLjIKQzc2OUhFQnNOQjVEU1RhNnRubU1zcjZXVFBodTZTNHBlUnVRRmgxYkxUZmZtcElMQ21vVDNYYUl1Z0RKSlJ2UGlyL2xLR1NjQ0ZrVE03ODk3d3dDREE9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.2/Luminis.Board_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1MreGw5RGY2VVdmRXBvWGR4ZmE4OEhIaWw4cDFIbVlvN25sRUVjM3hzZ2FteGkzakt6dkJBNG51Zk0rc3d4N0NrbVVWZk1OQmQ3NHdFVTduK0lZWGdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMzExCWZpbGU6THVtaW5pcyBCb2FyZC5hcHAudGFyLmd6CXZlcnNpb246MC4xLjMKdGZxcWpac3l4ZmJIR2Z5emU5ejA5U0NVRG9DYS9FRjlUbnhhcEd5RmYyaWlGNWNFMWJJWVMyT20zQTZ4YmgzaDJqWFhIK0IrL0RTcTJ4dzVsRWUyRGc9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/board-v0.1.3/Luminis.Board_universal.app.tar.gz"
     }
   }
 }
