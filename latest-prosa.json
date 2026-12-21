@@ -1,51 +1,51 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "notes": "Installers and signed auto-updater bundles for **Luminis Prosa** (Windows, macOS, Linux).",
-  "pub_date": "2026-12-08T07:45:38.687Z",
+  "pub_date": "2026-12-21T06:11:18.982Z",
   "platforms": {
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1JCT05RUGdlTjF2QjN6SlJnQ25sQXBHZUNlbHIwNENqVWJTc2htSGlMbFpaem80dGJFdGNYRXo5UitMNFNOb3QwYWx2K3pGM2dhMjdCRmFJQkJmT1FRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1NjAwCWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuMl9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMi4yCmF2cElCMEF0ZlVCV0xDL2RBYmtoS1dQWStQZkZXOGhhdDZpZVo1WHpCM3VLbUp2MTQ5aWdIbDV0TEVlaXZiVnFEQVdpQWl4R1M0cU1neSt0Zy92NkJnPT0K",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_0.2.2_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1hyNm0rdFR4MTF2b3hIYkRvaXVmUkxwcWs4Wm4xYkJJWUwzaGI0SFhYek1UV2NRajZ1ZklPWHM5NWhVcXdPaXBoM0tvNUlGeDNrVmNZR21FNkhsb1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMjE3CWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuM19hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMi4zCk92bzU1aDl5ZE9PZWZzb2I5OVVWRXlrTzE2ZWw3eVQ5bUNFQXVsN2dCdTFTd0VBYnJGdGg1QmlMSlRRcGE3TWZqSjN5bHNtaWZ5Z0hodmlMUEVxSUFnPT0K",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_0.2.3_amd64.AppImage"
     },
     "linux-x86_64-appimage": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1JCT05RUGdlTjF2QjN6SlJnQ25sQXBHZUNlbHIwNENqVWJTc2htSGlMbFpaem80dGJFdGNYRXo5UitMNFNOb3QwYWx2K3pGM2dhMjdCRmFJQkJmT1FRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1NjAwCWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuMl9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMi4yCmF2cElCMEF0ZlVCV0xDL2RBYmtoS1dQWStQZkZXOGhhdDZpZVo1WHpCM3VLbUp2MTQ5aWdIbDV0TEVlaXZiVnFEQVdpQWl4R1M0cU1neSt0Zy92NkJnPT0K",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_0.2.2_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1hyNm0rdFR4MTF2b3hIYkRvaXVmUkxwcWs4Wm4xYkJJWUwzaGI0SFhYek1UV2NRajZ1ZklPWHM5NWhVcXdPaXBoM0tvNUlGeDNrVmNZR21FNkhsb1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMjE3CWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuM19hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuMi4zCk92bzU1aDl5ZE9PZWZzb2I5OVVWRXlrTzE2ZWw3eVQ5bUNFQXVsN2dCdTFTd0VBYnJGdGg1QmlMSlRRcGE3TWZqSjN5bHNtaWZ5Z0hodmlMUEVxSUFnPT0K",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_0.2.3_amd64.AppImage"
     },
     "linux-x86_64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2ZoQWhTVW9icVZmMUd5WDNmMkZWU0t2NDlpN2FIZkJXOW5ocnFEOElqL0ovSFVFNWlSUUI0QTB4STl5d3N6M2RhOFBHOFdFeWZlSXN5aWFoWTBTcnc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1NjAwCWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuMl9hbWQ2NC5kZWIJdmVyc2lvbjowLjIuMgpvYzZzUUhkVE9odGVyeFhWbTRQR1RndnE1SDYzR3R5ZFJwSzRhdVY3TUNvUnNGeGFpVVdrZHRsYXVCMkxuMG15S3Q5UER4cVhQUFZPa0EvYXhHN0pCdz09Cg==",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_0.2.2_amd64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2RidmVPU3FRUCtyS01kVTltc0dxdDlLTElxV3hTbm01OTQydGxyN2Erd1FvSERYWnhhdXV1eG5VNmRoaVNHZUE0NTFRZFl4Snk5ajRYSE1xcGtMWHdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMjE3CWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuM19hbWQ2NC5kZWIJdmVyc2lvbjowLjIuMwpWNmFOOWw1c2phWVBMVTNCdXdLNnJmd3pEY3kzNkE0QkYwbitYOERtdFRJZ3plQWR2K2lKNG9tcGVJUFlPV21ISGFXZHBQQU5DOU54U3lWVjgvbXpEUT09Cg==",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_0.2.3_amd64.deb"
     },
     "linux-x86_64-rpm": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ2Z0NktmaCtHeUJ6VFhyR285S1B3RUNxa2ovT1p4Q3pjSzQwcjYxRUlkWWhkWHU1UzZvKzFXYnVUN3dhMmRSekJ3NC9KR2hqRFR5cDIwS3FMTnRFMGdZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1NjAwCWZpbGU6THVtaW5pcyBQcm9zYS0wLjIuMi0xLng4Nl82NC5ycG0JdmVyc2lvbjowLjIuMgpGeDJzNFd0ZEh1ZjVtRDJHSkF0RzdZSVpKRHo2b2RaRWEvY3lCTWtYYVdtKzdhV2NZSEpkU0t6TzJhRHlXNUkxYXVKOFcxYkxxZk1VQVl0WnMwU01Ddz09Cg==",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa-0.2.2-1.x86_64.rpm"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1hTVTdjSTZuS29HMnY2YWVlcHpmRXU2dHhxUHZhT3FmbDQwMHhiU09vY0tiWUduTGJVR0haSmUrbXJOeTdXZis0OVVPV3Yvc1hqWGMvdXZ2T1RuQXd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzMjE3CWZpbGU6THVtaW5pcyBQcm9zYS0wLjIuMy0xLng4Nl82NC5ycG0JdmVyc2lvbjowLjIuMwpmdkJZZVlZcnJRUWNUbU9yWFRqejVBVTdRQXVzU3JDL2tOK2xLZFRrcnVTMS9hS3JGSm15OFNHRFQ3NVpxZFJrTTBkUlBxajR6SE1QYTZMY0lzYVlDUT09Cg==",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa-0.2.3-1.x86_64.rpm"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1NWNzVVeExla3E3aGpxbHJtT2RMejZuNDJON3pLbUYxcXlMY2ZoZFFuWmJDb0RiN0UvZis0WHo4a3o5M0hKbnFRellNc1VpSXROL2ZNTkNXaEFLTHdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1NzM1CWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuMl94NjRfZW4tVVMubXNpCXZlcnNpb246MC4yLjIKOFl4RTgzMlNKYXRiT3M0MEhpd2RISEZ6VGdSUVVOWENmQmNrdU9KL29od3NIMktvcm02NXliVmVobHhTejNWZzdZVXZyOWNZcFBFWXU5Z01DYlplQ2c9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_0.2.2_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1phZEJ6dW9LNXFsb00wcVhSY3RaVTA4MFZwSjJ5bTExVjZYcDIxcUpZU3Y0UCt1aEplYkpNQUQ2TGFFMTU0azFRVW1GL0ZieUFBOTh3R2pCYTd6S0F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzNDMyCWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuM194NjRfZW4tVVMubXNpCXZlcnNpb246MC4yLjMKZDFvbDdCSmxoS0JJajcrUUVlaHRVY253RjBpekNkMDc2NG41eHNiYXJLcDdhWkFscDVrSHNnWVNocHh6UzRPRWpIZFViazlEYTlVYTdvOG5jQmNuQ2c9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_0.2.3_x64_en-US.msi"
     },
     "windows-x86_64-msi": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1NWNzVVeExla3E3aGpxbHJtT2RMejZuNDJON3pLbUYxcXlMY2ZoZFFuWmJDb0RiN0UvZis0WHo4a3o5M0hKbnFRellNc1VpSXROL2ZNTkNXaEFLTHdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1NzM1CWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuMl94NjRfZW4tVVMubXNpCXZlcnNpb246MC4yLjIKOFl4RTgzMlNKYXRiT3M0MEhpd2RISEZ6VGdSUVVOWENmQmNrdU9KL29od3NIMktvcm02NXliVmVobHhTejNWZzdZVXZyOWNZcFBFWXU5Z01DYlplQ2c9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_0.2.2_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1phZEJ6dW9LNXFsb00wcVhSY3RaVTA4MFZwSjJ5bTExVjZYcDIxcUpZU3Y0UCt1aEplYkpNQUQ2TGFFMTU0azFRVW1GL0ZieUFBOTh3R2pCYTd6S0F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzNDMyCWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuM194NjRfZW4tVVMubXNpCXZlcnNpb246MC4yLjMKZDFvbDdCSmxoS0JJajcrUUVlaHRVY253RjBpekNkMDc2NG41eHNiYXJLcDdhWkFscDVrSHNnWVNocHh6UzRPRWpIZFViazlEYTlVYTdvOG5jQmNuQ2c9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_0.2.3_x64_en-US.msi"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1VWbUNmN2RhazcyVHhyT205eUhVL2JEak9tMFBBQmdpOTZpTjB3WHFhM0d6ZHhLOFZWVTV5bjVTRlh0SU9sdlY5WG42cFhtV0dkS3lKbS9TTjVxSmdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1NzM1CWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjIKUHpjbFIrM2crTFJqLzNuQUxjY2lCQTV5cWNTdmZ5S2tSTzZMSkF0cE8vaTZGdjlVQllUbnFlUTlKeFZaVWhwblEwQnhzQ1lLc1dnYXVXUmd4aTgyRFE9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_0.2.2_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1RNREwvaEtBYXVocVZUeWpZWCtCNFp2enJNS04wTmxZYjlpRFBWcEpzbDE5dlkzb0hBcHNpMGdzN0hZSzh0OG82VFFmWlIyRTU5RUl5ZXF3c3dBYUE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzNDMyCWZpbGU6THVtaW5pcyBQcm9zYV8wLjIuM194NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjMKRFVEMEVnMHU1TmplbllwalIxbG9nc1YwVlVtS3ZNbmI4UUNObllSSDRoTk00aXNBbE14OWY1S3kwQXhKZU5LV0dpOUJUaStPVGVNckhBN2pSZHh2REE9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_0.2.3_x64-setup.exe"
     },
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1VHYzg4M2w5b2lDSzVKSFN4SG5JM3BwZHZXTjhZQWNIckY1VmNhQXRqWUw2My84dS9oN1Vzakl1R0xWQUFUTEw1eTkySHNUVWkrQjJKblpMYTRxT2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1OTMyCWZpbGU6THVtaW5pcyBQcm9zYS5hcHAudGFyLmd6CXZlcnNpb246MC4yLjIKcnp3RVZlaGhwaXpsTzhQSk1MU1ZSakNBR0I3U2tQbGxMZlV0dFQ0eTlPSGZPZTVIWkZPRjR4aW4vaXp0NWpObGhPN1VXYU4wK01jUXNxWE9lQXZEQkE9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1V4NXJHcXdlUjdRcUIzc1NtSWxFSzJVWXd6WThIa0I0d2tXYy9TcHNMdCtBRzh4bTAwUjQyQUt1d1hJaDRlb1Z4RjhDZUhXMU40dStBU21iZ2dTVHc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzNDcxCWZpbGU6THVtaW5pcyBQcm9zYS5hcHAudGFyLmd6CXZlcnNpb246MC4yLjMKL2U1eFp0YmZMWUQvV2UvQWJlUFc0bHNlWVAwZHhCTWZVcmlIT3B6b2VlWTNPOVFxWTdUdTNXV1FpV2RwR2RpRk5SQXlrb2dkS0FnL1UwZndWYW1rQVE9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_universal.app.tar.gz"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1VHYzg4M2w5b2lDSzVKSFN4SG5JM3BwZHZXTjhZQWNIckY1VmNhQXRqWUw2My84dS9oN1Vzakl1R0xWQUFUTEw1eTkySHNUVWkrQjJKblpMYTRxT2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1OTMyCWZpbGU6THVtaW5pcyBQcm9zYS5hcHAudGFyLmd6CXZlcnNpb246MC4yLjIKcnp3RVZlaGhwaXpsTzhQSk1MU1ZSakNBR0I3U2tQbGxMZlV0dFQ0eTlPSGZPZTVIWkZPRjR4aW4vaXp0NWpObGhPN1VXYU4wK01jUXNxWE9lQXZEQkE9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1V4NXJHcXdlUjdRcUIzc1NtSWxFSzJVWXd6WThIa0I0d2tXYy9TcHNMdCtBRzh4bTAwUjQyQUt1d1hJaDRlb1Z4RjhDZUhXMU40dStBU21iZ2dTVHc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzNDcxCWZpbGU6THVtaW5pcyBQcm9zYS5hcHAudGFyLmd6CXZlcnNpb246MC4yLjMKL2U1eFp0YmZMWUQvV2UvQWJlUFc0bHNlWVAwZHhCTWZVcmlIT3B6b2VlWTNPOVFxWTdUdTNXV1FpV2RwR2RpRk5SQXlrb2dkS0FnL1UwZndWYW1rQVE9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_universal.app.tar.gz"
     },
     "darwin-aarch64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1VHYzg4M2w5b2lDSzVKSFN4SG5JM3BwZHZXTjhZQWNIckY1VmNhQXRqWUw2My84dS9oN1Vzakl1R0xWQUFUTEw1eTkySHNUVWkrQjJKblpMYTRxT2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1OTMyCWZpbGU6THVtaW5pcyBQcm9zYS5hcHAudGFyLmd6CXZlcnNpb246MC4yLjIKcnp3RVZlaGhwaXpsTzhQSk1MU1ZSakNBR0I3U2tQbGxMZlV0dFQ0eTlPSGZPZTVIWkZPRjR4aW4vaXp0NWpObGhPN1VXYU4wK01jUXNxWE9lQXZEQkE9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1V4NXJHcXdlUjdRcUIzc1NtSWxFSzJVWXd6WThIa0I0d2tXYy9TcHNMdCtBRzh4bTAwUjQyQUt1d1hJaDRlb1Z4RjhDZUhXMU40dStBU21iZ2dTVHc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzNDcxCWZpbGU6THVtaW5pcyBQcm9zYS5hcHAudGFyLmd6CXZlcnNpb246MC4yLjMKL2U1eFp0YmZMWUQvV2UvQWJlUFc0bHNlWVAwZHhCTWZVcmlIT3B6b2VlWTNPOVFxWTdUdTNXV1FpV2RwR2RpRk5SQXlrb2dkS0FnL1UwZndWYW1rQVE9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_universal.app.tar.gz"
     },
     "darwin-x86_64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1VHYzg4M2w5b2lDSzVKSFN4SG5JM3BwZHZXTjhZQWNIckY1VmNhQXRqWUw2My84dS9oN1Vzakl1R0xWQUFUTEw1eTkySHNUVWkrQjJKblpMYTRxT2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzE1OTMyCWZpbGU6THVtaW5pcyBQcm9zYS5hcHAudGFyLmd6CXZlcnNpb246MC4yLjIKcnp3RVZlaGhwaXpsTzhQSk1MU1ZSakNBR0I3U2tQbGxMZlV0dFQ0eTlPSGZPZTVIWkZPRjR4aW4vaXp0NWpObGhPN1VXYU4wK01jUXNxWE9lQXZEQkE9PQo=",
-      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.2/Luminis.Prosa_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdndSNTJVSEhnZ1V4NXJHcXdlUjdRcUIzc1NtSWxFSzJVWXd6WThIa0I0d2tXYy9TcHNMdCtBRzh4bTAwUjQyQUt1d1hJaDRlb1Z4RjhDZUhXMU40dStBU21iZ2dTVHc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODMzNDcxCWZpbGU6THVtaW5pcyBQcm9zYS5hcHAudGFyLmd6CXZlcnNpb246MC4yLjMKL2U1eFp0YmZMWUQvV2UvQWJlUFc0bHNlWVAwZHhCTWZVcmlIT3B6b2VlWTNPOVFxWTdUdTNXV1FpV2RwR2RpRk5SQXlrb2dkS0FnL1UwZndWYW1rQVE9PQo=",
+      "url": "https://github.com/thecavebirb/luminis-suite/releases/download/prosa-v0.2.3/Luminis.Prosa_universal.app.tar.gz"
     }
   }
 }
