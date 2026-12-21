@@ -168,6 +168,28 @@ export function useWorkspaceStore() {
   const [paperSize, setPaperSize] = useState<PaperSize>("us_letter");
   const [showSceneNumbers, setShowSceneNumbers] = useState<boolean>(true);
   const [autoContd, setAutoContd] = useState<boolean>(true);
+  const [ghostSuggestions, setGhostSuggestions] = useState<boolean>(() => {
+    try {
+      const stored =
+        typeof localStorage !== "undefined"
+          ? localStorage.getItem("luminis_ghost_suggestions")
+          : null;
+      return stored === null ? true : stored === "true";
+    } catch {
+      return true;
+    }
+  });
+  const [spellCheck, setSpellCheck] = useState<boolean>(() => {
+    try {
+      const stored =
+        typeof localStorage !== "undefined"
+          ? localStorage.getItem("luminis_spellcheck")
+          : null;
+      return stored === null ? true : stored === "true";
+    } catch {
+      return true;
+    }
+  });
   const [dropCaps, setDropCaps] = useState<boolean>(true);
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const stored = typeof localStorage !== "undefined" ? localStorage.getItem("luminis_theme") : null;
@@ -246,6 +268,22 @@ export function useWorkspaceStore() {
   }, [theme]);
 
   // Sync whitePages preference to <html data-white-pages="...">
+  useEffect(() => {
+    try {
+      localStorage.setItem("luminis_ghost_suggestions", String(ghostSuggestions));
+    } catch {
+      // ignore
+    }
+  }, [ghostSuggestions]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("luminis_spellcheck", String(spellCheck));
+    } catch {
+      // ignore
+    }
+  }, [spellCheck]);
+
   useEffect(() => {
     if (whitePages) {
       document.documentElement.setAttribute("data-white-pages", "true");
@@ -1509,6 +1547,10 @@ export function useWorkspaceStore() {
     setShowSceneNumbers,
     autoContd,
     setAutoContd,
+    ghostSuggestions,
+    setGhostSuggestions,
+    spellCheck,
+    setSpellCheck,
     dropCaps,
     setDropCaps,
     theme,

@@ -2,7 +2,7 @@
   "name": "luminis-suite",
   "author": "cavebirb",
   "private": true,
-  "version": "0.2.2",
+  "version": "0.2.3",
   "workspaces": [
     "apps/*",
     "packages/*"

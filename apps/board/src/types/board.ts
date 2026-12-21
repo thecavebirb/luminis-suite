@@ -7,15 +7,24 @@ export type CanvasTool =
   | "select"
   | "brush"
   | "shape"
+  | "lassoFill"
   | "eraser"
   | "eyedropper"
   | "camera"
   | "hand"
   | "rotate";
-export type ShapeKind = "rect" | "ellipse" | "line" | "arrow" | "triangle";
+export type ShapeKind =
+  | "rect"
+  | "roundedRect"
+  | "ellipse"
+  | "line"
+  | "arrow"
+  | "triangle"
+  | "polygon"
+  | "star";
 export type EraserMode = "mask" | "stroke";
 export type BrushCap = "round" | "flat";
-export type BrushTexture = "smooth" | "pencil" | "charcoal";
+export type BrushTexture = "smooth" | "pencil" | "charcoal" | "airbrush";
 export type CameraEasing = "linear" | "easeInOut" | "easeIn" | "easeOut" | "hold";
 export type CameraViewMode = "stage" | "camera";
 export type BoardWorkspaceView = "timeline" | "wall";
@@ -26,6 +35,8 @@ export interface BrushPreset {
   size: number;
   opacity: number;
   smoothing: number; // 0..100
+  stabilizer?: number; // 0..100
+  stabilizerMode?: "weighted" | "string";
   taper: number; // 0..1
   pressureSize: boolean;
   cap: BrushCap;
@@ -176,6 +187,7 @@ export interface ShapeToolSettings {
   kind: ShapeKind;
   fillEnabled: boolean;
   fillColor: string;
+  polygonSides?: number;
 }
 
 export type BoardProjectSourceKind = "file" | "folder";
@@ -200,6 +212,8 @@ export interface BrushSettings {
   size: number;
   opacity: number;
   smoothing: number; // 0..100
+  stabilizer?: number; // 0..100
+  stabilizerMode?: "weighted" | "string";
   taper: number; // 0..1
   pressureSize: boolean;
   cap: BrushCap;
@@ -220,8 +234,19 @@ export interface OnionSkinSettings {
   drawInFront: boolean;
 }
 
+export interface PerspectiveRulerSettings {
+  enabled: boolean;
+  mode: "1pt" | "2pt" | "3pt";
+  horizonY: number; // normalized 0..1 of stage height
+  vanishingPoints: { x: number; y: number }[]; // normalized 0..1 of stage
+  snapToRuler: boolean;
+  editHandles: boolean;
+  opacity: number;
+}
+
 export interface StageGuides {
   safeFrames: boolean;
   ruleOfThirds: boolean;
   cameraOverlay: boolean;
+  perspectiveRuler?: PerspectiveRulerSettings;
 }

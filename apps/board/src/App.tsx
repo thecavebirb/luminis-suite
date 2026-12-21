@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { applyThemeToDocument } from "@luminis/ui-tokens/themes";
-import { FileText, Layers, Palette, Video } from "lucide-react";
 import { extractErrorMessage } from "./bridge/tauriBridge";
 import { StageCanvas, evaluatePanelCamera, findExactKeyframe } from "./canvas";
 import { translateStroke } from "./canvas/vectorEngine";
@@ -21,6 +20,17 @@ import {
   type SettingsTab,
 } from "./components";
 import { useAppUpdater } from "./hooks/useAppUpdater";
+import { DockablePanelGroup } from "./components/DockablePanelGroup";
+import {
+  DEFAULT_WORKSPACE_LAYOUT,
+  WORKSPACE_PRESETS,
+  loadWorkspaceLayout,
+  saveWorkspaceLayout,
+  type DockZone,
+  type PanelGroupConfig,
+  type PanelId,
+  type WorkspaceLayoutState,
+} from "./types/workspaceLayout";
 import type { ImageExportScope } from "./export";
 import { usePlaybackEngine } from "./playback";
 import { pickImageForCanvas } from "./project/imageImport";
@@ -41,7 +51,6 @@ import {
 import { TimelinePanel } from "./timeline";
 import type { CanvasTool, RecentBoardProject } from "./types/board";
 
-type InspectorTab = "layers" | "color" | "camera" | "notes";
 
 export function App() {
   const brushColor = useBoardStore((s) => s.brush.color);
@@ -50,13 +59,210 @@ export function App() {
   const workspaceView = useBoardStore((s) => s.workspaceView);
   const showWelcome = useBoardStore((s) => s.showWelcome);
   const toast = useBoardStore((s) => s.toast);
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("layers");
   const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(null);
   const [exportReq, setExportReq] = useState<{
     tab: ExportTab;
     imageScope?: ImageExportScope;
   } | null>(null);
   const openingProjectRef = useRef(false);
+  const [workspaceLayout, setWorkspaceLayout] = useState<WorkspaceLayoutState>(() =>
+    loadWorkspaceLayout()
+  );
+
+  useEffect(() => {
+    saveWorkspaceLayout(workspaceLayout);
+  }, [workspaceLayout]);
+
+  const handleSelectTab = (groupId: string, panelId: PanelId) => {
+    setWorkspaceLayout((prev) => ({
+      ...prev,
+      groups: prev.groups.map((g) =>
+        g.id === groupId ? { ...g, activePanel: panelId, collapsed: false } : g
+      ),
+    }));
+  };
+
+  const handleToggleCollapse = (groupId: string) => {
+    setWorkspaceLayout((prev) => ({
+      ...prev,
+      groups: prev.groups.map((g) =>
+        g.id === groupId ? { ...g, collapsed: !g.collapsed } : g
+      ),
+    }));
+  };
+
+  const handleClosePanel = (groupId: string, panelId: PanelId) => {
+    setWorkspaceLayout((prev) => ({
+      ...prev,
+      groups: prev.groups
+        .map((g) => {
+          if (g.id !== groupId) return g;
+          const nextPanels = g.panels.filter((p) => p !== panelId);
+          return {
+            ...g,
+            panels: nextPanels,
+            activePanel:
+              g.activePanel === panelId ? nextPanels[0] ?? panelId : g.activePanel,
+          };
+        })
+        .filter((g) => g.panels.length > 0),
+    }));
+  };
+
+  const handleMovePanel = (
+    panelId: PanelId,
+    targetZone: DockZone,
+    targetGroupId?: string,
+    dropPos?: { x: number; y: number }
+  ) => {
+    setWorkspaceLayout((prev) => {
+      const stripped = prev.groups
+        .map((g) => {
+          if (!g.panels.includes(panelId)) return g;
+          const nextPanels = g.panels.filter((p) => p !== panelId);
+          return {
+            ...g,
+            panels: nextPanels,
+            activePanel:
+              g.activePanel === panelId ? nextPanels[0] ?? panelId : g.activePanel,
+          };
+        })
+        .filter((g) => g.panels.length > 0);
+
+      if (targetZone === "floating" && !targetGroupId) {
+        const newGroup: PanelGroupConfig = {
+          id: `float-${panelId}-${Date.now()}`,
+          zone: "floating",
+          panels: [panelId],
+          activePanel: panelId,
+          collapsed: false,
+          size: 280,
+          x: dropPos?.x ?? 160,
+          y: dropPos?.y ?? 100,
+          width: 280,
+          height: 360,
+        };
+        return { ...prev, groups: [...stripped, newGroup] };
+      }
+
+      const targetExists = stripped.some(
+        (g) => (targetGroupId && g.id === targetGroupId) || g.zone === targetZone
+      );
+      if (!targetExists) {
+        const newGroup: PanelGroupConfig = {
+          id: `dock-${targetZone}`,
+          zone: targetZone,
+          panels: [panelId],
+          activePanel: panelId,
+          collapsed: false,
+          size: targetZone === "left" ? 54 : targetZone === "bottom" ? 210 : 276,
+        };
+        return { ...prev, groups: [...stripped, newGroup] };
+      }
+
+      return {
+        ...prev,
+        groups: stripped.map((g) => {
+          const match = targetGroupId ? g.id === targetGroupId : g.zone === targetZone;
+          if (!match) return g;
+          return {
+            ...g,
+            panels: g.panels.includes(panelId) ? g.panels : [...g.panels, panelId],
+            activePanel: panelId,
+            collapsed: false,
+          };
+        }),
+      };
+    });
+  };
+
+  const handleUpdateFloating = (
+    groupId: string,
+    patch: Partial<Pick<PanelGroupConfig, "x" | "y" | "width" | "height">>
+  ) => {
+    setWorkspaceLayout((prev) => ({
+      ...prev,
+      groups: prev.groups.map((g) => (g.id === groupId ? { ...g, ...patch } : g)),
+    }));
+  };
+
+  const handleTogglePanel = (panelId: PanelId) => {
+    const isVisible = workspaceLayout.groups.some((g) => g.panels.includes(panelId));
+    if (isVisible) {
+      setWorkspaceLayout((prev) => ({
+        ...prev,
+        groups: prev.groups
+          .map((g) => {
+            if (!g.panels.includes(panelId)) return g;
+            const nextPanels = g.panels.filter((p) => p !== panelId);
+            return {
+              ...g,
+              panels: nextPanels,
+              activePanel:
+                g.activePanel === panelId ? nextPanels[0] ?? panelId : g.activePanel,
+            };
+          })
+          .filter((g) => g.panels.length > 0),
+      }));
+    } else {
+      const defaultZone: DockZone =
+        panelId === "tools" ? "left" : panelId === "timeline" ? "bottom" : "right";
+      handleMovePanel(panelId, defaultZone);
+    }
+  };
+
+  const handleApplyWorkspacePreset = (presetName: string) => {
+    const preset = WORKSPACE_PRESETS[presetName];
+    if (!preset) return;
+    setWorkspaceLayout(preset);
+    boardActions.updateLayout({
+      showToolRail: true,
+      showInspector: true,
+      showTimeline: true,
+    });
+  };
+
+  const handleResetWorkspaceLayout = () => {
+    setWorkspaceLayout(DEFAULT_WORKSPACE_LAYOUT);
+    boardActions.updateLayout({
+      showToolRail: true,
+      showInspector: true,
+      showTimeline: true,
+      inspectorWidth: 276,
+      timelineHeight: 254,
+    });
+  };
+
+  const renderModularPanel = (panelId: PanelId) => {
+    switch (panelId) {
+      case "tools":
+        return <ToolRail />;
+      case "layers":
+        return <LayerPanel />;
+      case "color":
+        return (
+          <div className="inspector-section color-tab-section">
+            <span className="section-heading">Color Wheel</span>
+            <ColorWheel
+              color={brushColor}
+              onChange={(hex) => boardActions.setBrushColor(hex, true)}
+              size={Math.min(230, Math.max(168, layout.inspectorWidth - 52))}
+            />
+          </div>
+        );
+      case "camera":
+        return <CameraInspector />;
+      case "notes":
+        return <PanelInspector />;
+      case "timeline":
+        return <TimelinePanel onExportPanel={openPanelExport} />;
+    }
+  };
+
+  const leftGroup = workspaceLayout.groups.find((g) => g.zone === "left");
+  const rightGroup = workspaceLayout.groups.find((g) => g.zone === "right");
+  const bottomGroup = workspaceLayout.groups.find((g) => g.zone === "bottom");
+  const floatingGroups = workspaceLayout.groups.filter((g) => g.zone === "floating");
 
   const updater = useAppUpdater({
     appId: "board",
@@ -799,23 +1005,50 @@ export function App() {
         onInsertImage={() => void handleInsertImage()}
         onCheckUpdates={handleCheckUpdates}
         updateAvailable={updater.status === "available"}
+        workspaceLayout={workspaceLayout}
+        onTogglePanel={handleTogglePanel}
+        onApplyWorkspacePreset={handleApplyWorkspacePreset}
+        onResetWorkspaceLayout={handleResetWorkspaceLayout}
       />
 
       <div
         className="board-workspace"
         style={{ gridTemplateColumns: workspaceColumns.join(" ") }}
       >
-        {!isWallView && layout.showToolRail && <ToolRail />}
+        {!isWallView && layout.showToolRail && leftGroup && (
+          <DockablePanelGroup
+            group={leftGroup}
+            renderPanel={renderModularPanel}
+            onSelectTab={handleSelectTab}
+            onToggleCollapse={handleToggleCollapse}
+            onClosePanel={handleClosePanel}
+            onMovePanel={handleMovePanel}
+            onUpdateFloating={handleUpdateFloating}
+          />
+        )}
 
         {isWallView ? (
           <WallView onExportPanel={openPanelExport} />
         ) : (
-          <main className="board-stage">
+          <main
+            className="board-stage"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              const panelId = e.dataTransfer.getData("text/panel-id") as PanelId;
+              if (panelId) {
+                e.preventDefault();
+                handleMovePanel(panelId, "floating", undefined, {
+                  x: e.clientX - 120,
+                  y: e.clientY - 14,
+                });
+              }
+            }}
+          >
             <StageCanvas onExportPanel={openPanelExport} />
           </main>
         )}
 
-        {layout.showInspector && (
+        {layout.showInspector && rightGroup && (
           <>
             <div
               className="workspace-splitter-v"
@@ -826,92 +1059,21 @@ export function App() {
               }
             />
             <aside className="board-inspector">
-              <div
-                className="inspector-tabs"
-                role="tablist"
-                style={
-                  {
-                    "--tab-idx":
-                      inspectorTab === "layers"
-                        ? 0
-                        : inspectorTab === "color"
-                          ? 1
-                          : inspectorTab === "camera"
-                            ? 2
-                            : 3,
-                  } as CSSProperties
-                }
-              >
-                <span className="inspector-tab-indicator" aria-hidden="true" />
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={inspectorTab === "layers"}
-                  className={`inspector-tab ${inspectorTab === "layers" ? "is-active" : ""}`}
-                  onClick={() => setInspectorTab("layers")}
-                  title="Layer Stack"
-                >
-                  <Layers size={13} />
-                  <span>Layers</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={inspectorTab === "color"}
-                  className={`inspector-tab ${inspectorTab === "color" ? "is-active" : ""}`}
-                  onClick={() => setInspectorTab("color")}
-                  title="Color Wheel"
-                >
-                  <Palette size={13} />
-                  <span>Color</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={inspectorTab === "camera"}
-                  className={`inspector-tab ${inspectorTab === "camera" ? "is-active" : ""}`}
-                  onClick={() => setInspectorTab("camera")}
-                  title="Panel Camera Keyframes"
-                >
-                  <Video size={13} />
-                  <span>Cam</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={inspectorTab === "notes"}
-                  className={`inspector-tab ${inspectorTab === "notes" ? "is-active" : ""}`}
-                  onClick={() => setInspectorTab("notes")}
-                  title="Panel Notes & Scene"
-                >
-                  <FileText size={13} />
-                  <span>Notes</span>
-                </button>
-              </div>
-
-              <div className="inspector-body">
-                <div key={inspectorTab} className="inspector-tab-content">
-                  {inspectorTab === "layers" && <LayerPanel />}
-                  {inspectorTab === "color" && (
-                    <div className="inspector-section color-tab-section">
-                      <span className="section-heading">Color Wheel</span>
-                      <ColorWheel
-                        color={brushColor}
-                        onChange={(hex) => boardActions.setBrushColor(hex, true)}
-                        size={Math.min(230, Math.max(168, layout.inspectorWidth - 52))}
-                      />
-                    </div>
-                  )}
-                  {inspectorTab === "camera" && <CameraInspector />}
-                  {inspectorTab === "notes" && <PanelInspector />}
-                </div>
-              </div>
+              <DockablePanelGroup
+                group={rightGroup}
+                renderPanel={renderModularPanel}
+                onSelectTab={handleSelectTab}
+                onToggleCollapse={handleToggleCollapse}
+                onClosePanel={handleClosePanel}
+                onMovePanel={handleMovePanel}
+                onUpdateFloating={handleUpdateFloating}
+              />
             </aside>
           </>
         )}
       </div>
 
-      {showTimelineRow && (
+      {showTimelineRow && bottomGroup && (
         <>
           <div
             className="workspace-splitter-h"
@@ -921,9 +1083,30 @@ export function App() {
               boardActions.updateLayout({ timelineHeight: 254 })
             }
           />
-          <TimelinePanel onExportPanel={openPanelExport} />
+          <DockablePanelGroup
+            group={bottomGroup}
+            renderPanel={renderModularPanel}
+            onSelectTab={handleSelectTab}
+            onToggleCollapse={handleToggleCollapse}
+            onClosePanel={handleClosePanel}
+            onMovePanel={handleMovePanel}
+            onUpdateFloating={handleUpdateFloating}
+          />
         </>
       )}
+
+      {floatingGroups.map((fg) => (
+        <DockablePanelGroup
+          key={fg.id}
+          group={fg}
+          renderPanel={renderModularPanel}
+          onSelectTab={handleSelectTab}
+          onToggleCollapse={handleToggleCollapse}
+          onClosePanel={handleClosePanel}
+          onMovePanel={handleMovePanel}
+          onUpdateFloating={handleUpdateFloating}
+        />
+      ))}
 
       {settingsTab && (
         <BoardSettingsModal

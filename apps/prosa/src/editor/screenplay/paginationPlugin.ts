@@ -127,6 +127,7 @@ function buildPagination(
   let currentPage = 1;
   let lineOnPage = 0;
   let pos = 0;
+  let sceneCounter = 0;
   let lastCharacterName: string | null = null;
   let hasPrintedOnPage = false;
 
@@ -177,6 +178,17 @@ function buildPagination(
       linesNeeded = Math.max(2, leftLines, rightLines);
     } else {
       linesNeeded = estimateLines(node.textContent, wrapCols(type));
+    }
+
+    if (type === "scene_heading") {
+      sceneCounter += 1;
+      if (!node.attrs.sceneNumber) {
+        decorations.push(
+          Decoration.node(pos, nodeEnd, {
+            "data-scene-number": String(sceneCounter),
+          })
+        );
+      }
     }
 
     if (type === "character") {

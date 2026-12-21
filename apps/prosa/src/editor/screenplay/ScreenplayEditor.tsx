@@ -23,6 +23,10 @@ import {
   createAutocompletePlugin,
 } from "./autocompletePlugin";
 import {
+  createGhostSuggestionPlugin,
+  ghostSuggestionKey,
+} from "./ghostSuggestionPlugin";
+import {
   extractScreenplayMeta,
   pmToScreenplayDoc,
   screenplayDocToPM,
@@ -56,6 +60,8 @@ interface ScreenplayEditorProps {
   paperSize: PaperSize;
   scriptFormat?: ScriptFormat;
   showSceneNumbers: boolean;
+  ghostSuggestions?: boolean;
+  spellCheck?: boolean;
   focusMode: boolean;
   typewriterMode: boolean;
   revisionState: RevisionState;
@@ -77,6 +83,8 @@ export const ScreenplayEditor = forwardRef<ScreenplayEditorHandle, ScreenplayEdi
       paperSize,
       scriptFormat = "screenplay",
       showSceneNumbers,
+      ghostSuggestions = true,
+      spellCheck = true,
       focusMode,
       typewriterMode,
       revisionState,
@@ -103,6 +111,10 @@ export const ScreenplayEditor = forwardRef<ScreenplayEditorHandle, ScreenplayEdi
     paperRef.current = paperSize;
     const typewriterRef = useRef(typewriterMode);
     typewriterRef.current = typewriterMode;
+    const ghostSuggestionsRef = useRef(ghostSuggestions);
+    ghostSuggestionsRef.current = ghostSuggestions;
+    const spellCheckRef = useRef(spellCheck);
+    spellCheckRef.current = spellCheck;
     const revisionRef = useRef(revisionState);
     revisionRef.current = revisionState;
     const onBlockEditedRef = useRef(onBlockEdited);
@@ -141,6 +153,7 @@ export const ScreenplayEditor = forwardRef<ScreenplayEditorHandle, ScreenplayEdi
           createScreenplayInputRules(),
           createSmartTypographyPlugin(false),
           createAutocompletePlugin((nextAc) => setAcState(nextAc)),
+          createGhostSuggestionPlugin(() => ghostSuggestionsRef.current),
           createScreenplayKeymap(),
           keymap({
             "Mod-z": undo,
@@ -163,6 +176,9 @@ export const ScreenplayEditor = forwardRef<ScreenplayEditorHandle, ScreenplayEdi
 
       const view = new EditorView(mountRef.current, {
         state,
+        attributes: {
+          spellcheck: spellCheckRef.current ? "true" : "false",
+        },
         handleDOMEvents: {
           mousedown(_v, event) {
             const target = event.target as HTMLElement | null;
@@ -236,6 +252,18 @@ export const ScreenplayEditor = forwardRef<ScreenplayEditorHandle, ScreenplayEdi
       if (!view) return;
       view.dispatch(view.state.tr.setMeta("luminis-repaginate", true));
     }, [paperSize, revisionState]);
+
+    useEffect(() => {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dom.setAttribute("spellcheck", spellCheck ? "true" : "false");
+    }, [spellCheck]);
+
+    useEffect(() => {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dispatch(view.state.tr.setMeta(ghostSuggestionKey, {}));
+    }, [ghostSuggestions]);
 
     useImperativeHandle(ref, () => ({
       ...buildCommonEditorHandle(viewRef),

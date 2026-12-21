@@ -82,6 +82,26 @@ function renderSingleStrokeSvg(
       return `<g${opAttr}>${shaft}${head}</g>`;
     }
 
+    if (stroke.presetId === "lassoFill" && stroke.closed && pts.length >= 3) {
+      const fillAttr = stroke.fillColor
+        ? ` fill="${xmlAttrEsc(stroke.fillColor)}"`
+        : ` fill="none"`;
+      const last = pts[pts.length - 1];
+      const first = pts[0];
+      const segs: string[] = [
+        `M${fmt((last.x + first.x) * 0.5)} ${fmt((last.y + first.y) * 0.5)}`,
+      ];
+      for (let i = 0; i < pts.length; i++) {
+        const curr = pts[i];
+        const next = pts[(i + 1) % pts.length];
+        segs.push(
+          `Q${fmt(curr.x)} ${fmt(curr.y)} ${fmt((curr.x + next.x) * 0.5)} ${fmt((curr.y + next.y) * 0.5)}`
+        );
+      }
+      segs.push("Z");
+      return `<path d="${segs.join("")}"${fillAttr} stroke="none"${opAttr}/>`;
+    }
+
     const ptList = pts.map((p) => `${fmt(p.x)},${fmt(p.y)}`).join(" ");
     if (stroke.closed) {
       const fillAttr = stroke.fillColor

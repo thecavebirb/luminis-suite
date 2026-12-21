@@ -39,6 +39,7 @@ interface NovelEditorProps {
   version: number;
   layout: NovelLayout;
   dropCaps?: boolean;
+  spellCheck?: boolean;
   focusMode: boolean;
   typewriterMode: boolean;
   onDocChange: (next: NovelDoc) => void;
@@ -57,6 +58,7 @@ export const NovelEditor = forwardRef<NovelEditorHandle, NovelEditorProps>(
       version,
       layout,
       dropCaps = true,
+      spellCheck = true,
       focusMode,
       typewriterMode,
       onDocChange,
@@ -80,6 +82,8 @@ export const NovelEditor = forwardRef<NovelEditorHandle, NovelEditorProps>(
     layoutRef.current = layout;
     const typewriterRef = useRef(typewriterMode);
     typewriterRef.current = typewriterMode;
+    const spellCheckRef = useRef(spellCheck);
+    spellCheckRef.current = spellCheck;
 
     const onDocChangeRef = useRef(onDocChange);
     onDocChangeRef.current = onDocChange;
@@ -125,6 +129,9 @@ export const NovelEditor = forwardRef<NovelEditorHandle, NovelEditorProps>(
 
       const view = new EditorView(mountRef.current, {
         state,
+        attributes: {
+          spellcheck: spellCheckRef.current ? "true" : "false",
+        },
         handleDOMEvents: {
           mousedown(_v, event) {
             const target = event.target as HTMLElement | null;
@@ -175,6 +182,12 @@ export const NovelEditor = forwardRef<NovelEditorHandle, NovelEditorProps>(
       if (!view) return;
       view.dispatch(view.state.tr.setMeta("luminis-novel-repaginate", true));
     }, [layout, doc.metadata]);
+
+    useEffect(() => {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dom.setAttribute("spellcheck", spellCheck ? "true" : "false");
+    }, [spellCheck]);
 
     useImperativeHandle(ref, () => ({
       ...buildCommonEditorHandle(viewRef),

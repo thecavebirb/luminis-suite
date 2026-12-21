@@ -102,6 +102,7 @@ export function generateScreenplayPdfBytes(
 
   let lastSpeaker: string | null = null;
   let intervened = false;
+  let autoSceneCounter = 0;
 
   for (let i = 0; i < doc.blocks.length; i++) {
     const b = doc.blocks[i];
@@ -179,7 +180,8 @@ export function generateScreenplayPdfBytes(
       intervened = false;
       sb = lineIdx > 0 ? 2 : 0;
       keepExtra = 2;
-      sceneNum = b.scene_number ?? null;
+      autoSceneCounter += 1;
+      sceneNum = b.scene_number ?? String(autoSceneCounter);
       wrapped = wrapRunsCourier(b.runs, 60, true).map((row) =>
         row.map((sp) => ({ ...sp, bold: true }))
       );

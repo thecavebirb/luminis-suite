@@ -9,14 +9,17 @@ import {
   FlipHorizontal2,
   FlipVertical2,
   Gauge,
+  Hexagon,
   LayoutGrid,
   Minus,
   MoveUpRight,
   PanelBottom,
   PanelRight,
+  RectangleHorizontal,
   RotateCcw,
   SlidersHorizontal,
   Square,
+  Star,
   Trash2,
   Triangle,
   Video,
@@ -36,20 +39,29 @@ import {
   useBoardStore,
 } from "../store/useBoardStore";
 import type { BrushPreset, CameraEasing, ShapeKind, Stroke } from "../types/board";
+import {
+  PANEL_LABELS,
+  WORKSPACE_PRESETS,
+  type PanelId,
+  type WorkspaceLayoutState,
+} from "../types/workspaceLayout";
 import { BoardLogo } from "./BoardLogo";
 import type { ExportTab } from "./BoardExportModal";
 import type { ImageExportScope } from "../export";
 import type { SettingsTab } from "./BoardSettingsModal";
 import { ColorWheel } from "./ColorWheel";
 
-type MenuKey = "file" | "edit" | "scene" | "view" | null;
+type MenuKey = "file" | "edit" | "scene" | "view" | "window" | null;
 
 const SHAPE_ITEMS: { id: ShapeKind; label: string; icon: typeof Square }[] = [
   { id: "rect", label: "Rect", icon: Square },
+  { id: "roundedRect", label: "Rounded", icon: RectangleHorizontal },
   { id: "ellipse", label: "Ellipse", icon: Circle },
   { id: "line", label: "Line", icon: Minus },
   { id: "arrow", label: "Arrow", icon: MoveUpRight },
   { id: "triangle", label: "Triangle", icon: Triangle },
+  { id: "polygon", label: "Polygon", icon: Hexagon },
+  { id: "star", label: "Star", icon: Star },
 ];
 
 interface TopToolbarProps {
@@ -62,6 +74,10 @@ interface TopToolbarProps {
   onInsertImage: () => void;
   onCheckUpdates: () => void;
   updateAvailable?: boolean;
+  workspaceLayout?: WorkspaceLayoutState;
+  onTogglePanel?: (panelId: PanelId) => void;
+  onApplyWorkspacePreset?: (presetName: string) => void;
+  onResetWorkspaceLayout?: () => void;
 }
 
 function PresetPreviewCanvas({ preset }: { preset: BrushPreset }) {
@@ -117,6 +133,10 @@ export function TopToolbar({
   onInsertImage,
   onCheckUpdates,
   updateAvailable = false,
+  workspaceLayout,
+  onTogglePanel,
+  onApplyWorkspacePreset,
+  onResetWorkspaceLayout,
 }: TopToolbarProps) {
   const project = useBoardStore((s) => s.project);
   const activePanelId = useBoardStore((s) => s.activePanelId);
@@ -666,6 +686,62 @@ export function TopToolbar({
                 </div>
               )}
             </div>
+
+            {/* WINDOW */}
+            <div className="ps-menu-item">
+              <button
+                type="button"
+                className={`ps-menu-trigger ${openMenu === "window" ? "is-open" : ""}`}
+                onClick={() => setOpenMenu(openMenu === "window" ? null : "window")}
+              >
+                Window
+              </button>
+              {openMenu === "window" && (
+                <div className="ps-dropdown">
+                  {(Object.keys(PANEL_LABELS) as PanelId[]).map((pid) => {
+                    const isVisible = Boolean(
+                      workspaceLayout?.groups.some((g) => g.panels.includes(pid))
+                    );
+                    return (
+                      <button
+                        key={pid}
+                        type="button"
+                        onClick={() => runMenuAction(() => onTogglePanel?.(pid))}
+                      >
+                        <span>
+                          {isVisible ? "✓ " : ""}
+                          {PANEL_LABELS[pid]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                  <div className="ps-drop-sep" />
+                  {Object.keys(WORKSPACE_PRESETS).map((presetName) => (
+                    <button
+                      key={presetName}
+                      type="button"
+                      onClick={() =>
+                        runMenuAction(() => onApplyWorkspacePreset?.(presetName))
+                      }
+                    >
+                      <span>
+                        {workspaceLayout?.presetName === presetName ? "✓ " : ""}
+                        Workspace: {presetName}
+                      </span>
+                    </button>
+                  ))}
+                  <div className="ps-drop-sep" />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      runMenuAction(() => onResetWorkspaceLayout?.())
+                    }
+                  >
+                    <span>Reset Workspace Layout</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </nav>
         </div>
 
@@ -894,6 +970,35 @@ export function TopToolbar({
             </div>
 
             <div className="opt-slider">
+              <span>Stabilizer</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={brush.stabilizer ?? 0}
+                onChange={(e) =>
+                  boardActions.setBrushStabilizer(Number(e.target.value))
+                }
+              />
+              <span className="opt-num">{brush.stabilizer ?? 0}%</span>
+            </div>
+
+            {(brush.stabilizer ?? 0) > 0 && (
+              <button
+                type="button"
+                className={`opt-toggle-btn ${brush.stabilizerMode === "string" ? "is-active" : ""}`}
+                title="Toggle Stabilizer Mode (Weighted vs Lazy String)"
+                onClick={() =>
+                  boardActions.setBrushStabilizerMode(
+                    brush.stabilizerMode === "string" ? "weighted" : "string"
+                  )
+                }
+              >
+                <span>{brush.stabilizerMode === "string" ? "String" : "Weighted"}</span>
+              </button>
+            )}
+
+            <div className="opt-slider">
               <span>Taper</span>
               <input
                 type="range"
@@ -916,6 +1021,40 @@ export function TopToolbar({
               <Gauge size={13} />
               <span>Pressure</span>
             </button>
+          </>
+        )}
+
+        {/* ---- LASSO FILL OPTIONS ---- */}
+        {brush.tool === "lassoFill" && (
+          <>
+            <span className="opt-label">Lasso Fill:</span>
+            <div className="opt-slider">
+              <span>Opacity</span>
+              <input
+                type="range"
+                min={5}
+                max={100}
+                value={Math.round(brush.opacity * 100)}
+                onChange={(e) =>
+                  boardActions.setBrushOpacity(Number(e.target.value) / 100)
+                }
+              />
+              <span className="opt-num">{Math.round(brush.opacity * 100)}%</span>
+            </div>
+            <div className="opt-sep" />
+            <div className="opt-slider" title="Lasso contour smoothing">
+              <span>Smooth</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(brush.smoothing)}
+                onChange={(e) =>
+                  boardActions.setBrushSmoothing(Number(e.target.value))
+                }
+              />
+              <span className="opt-num">{Math.round(brush.smoothing)}%</span>
+            </div>
           </>
         )}
 

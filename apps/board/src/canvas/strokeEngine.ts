@@ -139,6 +139,30 @@ export function drawStroke(
       return;
     }
 
+    if (stroke.presetId === "lassoFill" && stroke.closed && pts.length >= 3) {
+      const last = pts[pts.length - 1];
+      const first = pts[0];
+      ctx.beginPath();
+      ctx.moveTo((last.x + first.x) * 0.5, (last.y + first.y) * 0.5);
+      for (let i = 0; i < pts.length; i++) {
+        const curr = pts[i];
+        const next = pts[(i + 1) % pts.length];
+        ctx.quadraticCurveTo(
+          curr.x,
+          curr.y,
+          (curr.x + next.x) * 0.5,
+          (curr.y + next.y) * 0.5
+        );
+      }
+      ctx.closePath();
+      if (stroke.fillColor) {
+        ctx.fillStyle = stroke.fillColor;
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
     for (let i = 1; i < pts.length; i++) {
@@ -166,6 +190,37 @@ export function drawStroke(
     ctx.fillStyle = "rgba(0,0,0,1)";
     ctx.globalAlpha = 1;
     ctx.fill(ribbon);
+    ctx.restore();
+    return;
+  }
+
+  if (stroke.texture === "airbrush") {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = stroke.opacity;
+    const pts = stroke.points;
+    const step = Math.max(2, stroke.size * 0.18);
+    let accum = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (i > 0) {
+        const prev = pts[i - 1];
+        accum += Math.hypot(p.x - prev.x, p.y - prev.y);
+        if (accum < step && i < pts.length - 1) continue;
+        accum = 0;
+      }
+      const r = Math.max(
+        2,
+        (stroke.size * (stroke.pressureSize ? 0.35 + p.pressure * 0.85 : 1)) / 2
+      );
+      const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      grad.addColorStop(0, stroke.color);
+      grad.addColorStop(0.45, stroke.color + "55");
+      grad.addColorStop(1, stroke.color + "00");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
     return;
   }

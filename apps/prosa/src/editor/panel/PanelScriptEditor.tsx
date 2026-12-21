@@ -45,6 +45,7 @@ interface PanelScriptEditorProps {
   doc: PanelScriptDoc;
   version: number;
   paperSize: PaperSize;
+  spellCheck?: boolean;
   focusMode: boolean;
   typewriterMode: boolean;
   onDocChange: (next: PanelScriptDoc) => void;
@@ -61,6 +62,7 @@ export const PanelScriptEditor = forwardRef<PanelScriptEditorHandle, PanelScript
       doc,
       version,
       paperSize,
+      spellCheck = true,
       focusMode,
       typewriterMode,
       onDocChange,
@@ -95,6 +97,8 @@ export const PanelScriptEditor = forwardRef<PanelScriptEditorHandle, PanelScript
     paperRef.current = paperSize;
     const typewriterRef = useRef(typewriterMode);
     typewriterRef.current = typewriterMode;
+    const spellCheckRef = useRef(spellCheck);
+    spellCheckRef.current = spellCheck;
     const paginationMetaRef = useRef<PanelPaginationMeta>({
       totalPages: 1,
       blockPages: new Map(),
@@ -149,6 +153,9 @@ export const PanelScriptEditor = forwardRef<PanelScriptEditorHandle, PanelScript
 
       const view = new EditorView(mountRef.current, {
         state,
+        attributes: {
+          spellcheck: spellCheckRef.current ? "true" : "false",
+        },
         dispatchTransaction(tr) {
           const nextState = view.state.apply(tr);
           view.updateState(nextState);
@@ -193,6 +200,12 @@ export const PanelScriptEditor = forwardRef<PanelScriptEditorHandle, PanelScript
       if (!view) return;
       view.dispatch(view.state.tr.setMeta("luminis-repaginate", true));
     }, [paperSize, doc.format, runningHeader]);
+
+    useEffect(() => {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dom.setAttribute("spellcheck", spellCheck ? "true" : "false");
+    }, [spellCheck]);
 
     useImperativeHandle(ref, () => ({
       ...buildCommonEditorHandle(viewRef),

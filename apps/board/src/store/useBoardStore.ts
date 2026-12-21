@@ -554,6 +554,8 @@ let state: BoardState = {
     size: defaultPreset.size,
     opacity: defaultPreset.opacity,
     smoothing: defaultPreset.smoothing,
+    stabilizer: 0,
+    stabilizerMode: "weighted",
     taper: defaultPreset.taper,
     pressureSize: defaultPreset.pressureSize,
     cap: defaultPreset.cap,
@@ -565,6 +567,7 @@ let state: BoardState = {
     kind: "rect",
     fillEnabled: false,
     fillColor: "#3b82f6",
+    polygonSides: 5,
   },
   recentColors: [
     "#1c1a17",
@@ -589,6 +592,19 @@ let state: BoardState = {
     safeFrames: true,
     ruleOfThirds: false,
     cameraOverlay: true,
+    perspectiveRuler: {
+      enabled: false,
+      mode: "2pt",
+      horizonY: 0.48,
+      vanishingPoints: [
+        { x: 0.12, y: 0.48 },
+        { x: 0.88, y: 0.48 },
+        { x: 0.5, y: 1.35 },
+      ],
+      snapToRuler: true,
+      editHandles: true,
+      opacity: 0.75,
+    },
   },
   cameraViewMode: "stage",
   workspaceView: "timeline",
@@ -1296,6 +1312,55 @@ export const boardActions = {
         smoothing: Math.max(0, Math.min(100, Math.round(smoothing))),
       },
     }));
+  },
+
+  setBrushStabilizer(stabilizer: number) {
+    setState((prev) => ({
+      ...prev,
+      brush: {
+        ...prev.brush,
+        stabilizer: Math.max(0, Math.min(100, Math.round(stabilizer))),
+      },
+    }));
+  },
+
+  setBrushStabilizerMode(mode: "weighted" | "string") {
+    setState((prev) => ({
+      ...prev,
+      brush: { ...prev.brush, stabilizerMode: mode },
+    }));
+  },
+
+  setPerspectiveRuler(next: NonNullable<BoardState["guides"]["perspectiveRuler"]>) {
+    setState((prev) => ({
+      ...prev,
+      guides: { ...prev.guides, perspectiveRuler: next },
+    }));
+  },
+
+  togglePerspectiveRuler() {
+    setState((prev) => {
+      const cur = prev.guides.perspectiveRuler ?? {
+        enabled: false,
+        mode: "2pt" as const,
+        horizonY: 0.48,
+        vanishingPoints: [
+          { x: 0.12, y: 0.48 },
+          { x: 0.88, y: 0.48 },
+          { x: 0.5, y: 1.35 },
+        ],
+        snapToRuler: true,
+        editHandles: true,
+        opacity: 0.75,
+      };
+      return {
+        ...prev,
+        guides: {
+          ...prev.guides,
+          perspectiveRuler: { ...cur, enabled: !cur.enabled },
+        },
+      };
+    });
   },
 
   setBrushTaper(taper: number) {

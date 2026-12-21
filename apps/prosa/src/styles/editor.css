@@ -54,6 +54,17 @@
   border-radius: 2px;
 }
 
+/* Inline transparent screenplay ghost suggestion */
+.luminis-ghost-text {
+  color: var(--text-muted);
+  opacity: 0.42;
+  pointer-events: none;
+  user-select: none;
+  font-style: inherit;
+  font-weight: inherit;
+  white-space: pre;
+}
+
 /* Focus Mode dimming */
 .focus-mode-active .ProseMirror > * {
   opacity: 0.28;

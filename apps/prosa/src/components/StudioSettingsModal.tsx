@@ -66,11 +66,13 @@ interface StudioSettingsModalProps {
   whitePages: boolean;
   focusMode: boolean;
   typewriterMode: boolean;
+  spellCheck: boolean;
   novelLayout: NovelLayout;
   dropCaps: boolean;
   paperSize: PaperSize;
   showSceneNumbers: boolean;
   autoContd: boolean;
+  ghostSuggestions: boolean;
   revisionState: RevisionState | null;
   sessionWordsDelta: number;
   sessionTargetWords: number;
@@ -82,6 +84,7 @@ interface StudioSettingsModalProps {
   onToggleWhitePages: () => void;
   onToggleFocus: () => void;
   onToggleTypewriter: () => void;
+  onToggleSpellCheck: () => void;
   onSetNovelLayout: (l: NovelLayout) => void;
   onSetScriptFormat: (f: ScriptFormat) => void;
   onSetPanelFormat: (f: PanelFormat) => void;
@@ -89,6 +92,7 @@ interface StudioSettingsModalProps {
   onTogglePaperSize: () => void;
   onToggleSceneNumbers: () => void;
   onToggleAutoContd: () => void;
+  onToggleGhostSuggestions: () => void;
   onToggleDualDialogue: () => void;
   onToggleRevisionMode: () => void;
   onSelectRevisionSet: (setId: string) => void;
@@ -110,11 +114,13 @@ export function StudioSettingsModal({
   whitePages,
   focusMode,
   typewriterMode,
+  spellCheck,
   novelLayout,
   dropCaps,
   paperSize,
   showSceneNumbers,
   autoContd,
+  ghostSuggestions,
   revisionState,
   sessionWordsDelta,
   sessionTargetWords,
@@ -126,6 +132,7 @@ export function StudioSettingsModal({
   onToggleWhitePages,
   onToggleFocus,
   onToggleTypewriter,
+  onToggleSpellCheck,
   onSetNovelLayout,
   onSetScriptFormat,
   onSetPanelFormat,
@@ -133,6 +140,7 @@ export function StudioSettingsModal({
   onTogglePaperSize,
   onToggleSceneNumbers,
   onToggleAutoContd,
+  onToggleGhostSuggestions,
   onToggleDualDialogue,
   onToggleRevisionMode,
   onSelectRevisionSet,
@@ -500,6 +508,17 @@ export function StudioSettingsModal({
                       </div>
                     </button>
                   </div>
+                  <label className="settings-check-row" style={{ marginTop: 8 }}>
+                    <input
+                      type="checkbox"
+                      checked={spellCheck}
+                      onChange={onToggleSpellCheck}
+                    />
+                    <div>
+                      <strong>Spellcheck</strong>
+                      <span>Highlight misspelled words with right-click suggestions</span>
+                    </div>
+                  </label>
                 </div>
 
                 <div className="settings-group">
@@ -649,6 +668,17 @@ export function StudioSettingsModal({
                           <div>
                             <strong>Auto Character (CONT&apos;D)</strong>
                             <span>Append (CONT&apos;D) when the same character speaks across action</span>
+                          </div>
+                        </label>
+                        <label className="settings-check-row">
+                          <input
+                            type="checkbox"
+                            checked={ghostSuggestions}
+                            onChange={onToggleGhostSuggestions}
+                          />
+                          <div>
+                            <strong>Inline Screenplay Suggestions</strong>
+                            <span>Show subtle ghost completions for INT./EXT., times of day, and transitions (Tab or → to accept)</span>
                           </div>
                         </label>
                       </div>

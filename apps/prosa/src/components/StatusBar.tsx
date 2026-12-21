@@ -1,4 +1,4 @@
-import { AlignCenter, Eye, Sparkles, Timer } from "lucide-react";
+import { AlignCenter, Eye, Sparkles, SpellCheck, Timer } from "lucide-react";
 import {
   NOVEL_ELEMENT_LABELS,
   NovelElementType,
@@ -40,12 +40,14 @@ interface StatusBarProps {
   sprintSeconds: number;
   typewriterMode: boolean;
   focusMode: boolean;
+  spellCheck: boolean;
   revisionState: RevisionState;
   onSelectScreenplayElement: (t: ScreenplayElementType) => void;
   onSelectNovelElement: (t: NovelElementType) => void;
   onSelectPanelElement: (t: PanelElementType) => void;
   onToggleTypewriter: () => void;
   onToggleFocus: () => void;
+  onToggleSpellCheck: () => void;
   onOpenWritingSettings: () => void;
   onOpenRevisionSettings: () => void;
 }
@@ -69,12 +71,14 @@ export function StatusBar({
   sprintSeconds,
   typewriterMode,
   focusMode,
+  spellCheck,
   revisionState,
   onSelectScreenplayElement,
   onSelectNovelElement,
   onSelectPanelElement,
   onToggleTypewriter,
   onToggleFocus,
+  onToggleSpellCheck,
   onOpenWritingSettings,
   onOpenRevisionSettings,
 }: StatusBarProps) {
@@ -194,6 +198,15 @@ export function StatusBar({
               aria-pressed={focusMode}
             >
               <Eye size={13} />
+            </button>
+            <button
+              className={`status-icon-btn ${spellCheck ? "active" : ""}`}
+              onClick={onToggleSpellCheck}
+              title={spellCheck ? "Spellcheck: On" : "Spellcheck: Off"}
+              aria-label="Toggle Spellcheck"
+              aria-pressed={spellCheck}
+            >
+              <SpellCheck size={13} />
             </button>
 
             <span className="status-sep">·</span>

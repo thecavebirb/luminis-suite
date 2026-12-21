@@ -18,3 +18,6 @@ Thumbs.db
 *.key
 *.pem
 tauri.updater.conf.json
+
+# Local notes
+BACKLOG.md

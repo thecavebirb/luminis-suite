@@ -62,6 +62,58 @@ export function finalizeVectorPoints(
   return relaxed;
 }
 
+/**
+ * Simplifies and relaxes a closed freehand lasso polygon so it renders as a
+ * smooth, organic contour without jagged mouse/stylus micro-steps or a sharp
+ * seam where the start and end points meet.
+ */
+export function finalizeClosedLassoPoints(
+  points: StrokePoint[],
+  smoothingPercent: number
+): StrokePoint[] {
+  if (points.length <= 3) return points;
+
+  const s = Math.max(0, Math.min(100, smoothingPercent)) / 100;
+  // Drop trailing point if it sits right on top of the start point
+  let cleaned = points;
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (Math.hypot(last.x - first.x, last.y - first.y) < 3) {
+    cleaned = points.slice(0, -1);
+  }
+  if (cleaned.length <= 3) return cleaned;
+
+  // Simplify with RDP (preserve enough control points for smooth curves)
+  const epsilon = 1.0 + s * 2.6;
+  let pts = rdpSimplify([...cleaned, cleaned[0]], epsilon);
+  if (pts.length > 3) {
+    // Remove duplicated closing vertex
+    pts = pts.slice(0, -1);
+  }
+  if (pts.length <= 3) return pts;
+
+  // Two closed-loop Laplacian relaxation passes to remove micro-kinks everywhere,
+  // including across the closing seam
+  const weight = 0.22 + s * 0.24;
+  for (let pass = 0; pass < 2; pass++) {
+    const n = pts.length;
+    const nextPts: StrokePoint[] = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      nextPts[i] = {
+        x: curr.x * (1 - weight) + ((prev.x + next.x) * 0.5) * weight,
+        y: curr.y * (1 - weight) + ((prev.y + next.y) * 0.5) * weight,
+        pressure: curr.pressure,
+      };
+    }
+    pts = nextPts;
+  }
+
+  return pts;
+}
+
 function rdpSimplify(points: StrokePoint[], epsilon: number): StrokePoint[] {
   if (points.length <= 2) return points;
   let maxDist = 0;
@@ -573,7 +625,8 @@ export function buildShapeGeometry(
   x2: number,
   y2: number,
   shiftKey: boolean,
-  altKey: boolean
+  altKey: boolean,
+  polygonSides = 5
 ): { points: StrokePoint[]; closed: boolean } {
   let sx = x1;
   let sy = y1;
@@ -669,6 +722,30 @@ export function buildShapeGeometry(
     };
   }
 
+  if (shapeType === "roundedRect") {
+    const w = maxX - minX;
+    const h = maxY - minY;
+    const r = Math.min(w, h) * 0.2;
+    const pts: StrokePoint[] = [];
+    const corners = [
+      { cx: maxX - r, cy: minY + r, start: -Math.PI / 2, end: 0 },
+      { cx: maxX - r, cy: maxY - r, start: 0, end: Math.PI / 2 },
+      { cx: minX + r, cy: maxY - r, start: Math.PI / 2, end: Math.PI },
+      { cx: minX + r, cy: minY + r, start: Math.PI, end: (Math.PI * 3) / 2 },
+    ];
+    for (const c of corners) {
+      for (let i = 0; i <= 5; i++) {
+        const a = c.start + ((c.end - c.start) * i) / 5;
+        pts.push({
+          x: c.cx + Math.cos(a) * r,
+          y: c.cy + Math.sin(a) * r,
+          pressure: 0.7,
+        });
+      }
+    }
+    return { points: pts, closed: true };
+  }
+
   if (shapeType === "triangle") {
     const midX = (minX + maxX) * 0.5;
     return {
@@ -685,6 +762,35 @@ export function buildShapeGeometry(
   const cy = (minY + maxY) * 0.5;
   const rx = Math.max(1, (maxX - minX) * 0.5);
   const ry = Math.max(1, (maxY - minY) * 0.5);
+
+  if (shapeType === "polygon") {
+    const sides = Math.max(3, Math.min(12, polygonSides));
+    const pts: StrokePoint[] = [];
+    for (let i = 0; i < sides; i++) {
+      const a = -Math.PI / 2 + (i / sides) * Math.PI * 2;
+      pts.push({
+        x: cx + Math.cos(a) * rx,
+        y: cy + Math.sin(a) * ry,
+        pressure: 0.7,
+      });
+    }
+    return { points: pts, closed: true };
+  }
+
+  if (shapeType === "star") {
+    const pointsCount = Math.max(4, Math.min(12, polygonSides));
+    const pts: StrokePoint[] = [];
+    for (let i = 0; i < pointsCount * 2; i++) {
+      const a = -Math.PI / 2 + (i / (pointsCount * 2)) * Math.PI * 2;
+      const scale = i % 2 === 0 ? 1 : 0.44;
+      pts.push({
+        x: cx + Math.cos(a) * rx * scale,
+        y: cy + Math.sin(a) * ry * scale,
+        pressure: 0.7,
+      });
+    }
+    return { points: pts, closed: true };
+  }
   const segs = 64;
   const pts: StrokePoint[] = [];
   for (let i = 0; i < segs; i++) {

@@ -577,6 +577,8 @@ export function App() {
                       paperSize={store.paperSize}
                       scriptFormat={getScriptFormatFromDoc(activeTab.doc as ScreenplayDoc)}
                       showSceneNumbers={store.showSceneNumbers}
+                      ghostSuggestions={store.ghostSuggestions}
+                      spellCheck={store.spellCheck}
                       focusMode={store.focusMode}
                       typewriterMode={store.typewriterMode}
                       revisionState={activeTab.sidecar.revision}
@@ -601,6 +603,7 @@ export function App() {
                       doc={activeTab.doc as PanelScriptDoc}
                       version={activeTab.version}
                       paperSize={store.paperSize}
+                      spellCheck={store.spellCheck}
                       focusMode={store.focusMode}
                       typewriterMode={store.typewriterMode}
                       onDocChange={store.updateActiveDocFromEditor}
@@ -623,6 +626,7 @@ export function App() {
                       version={activeTab.version}
                       layout={store.novelLayout}
                       dropCaps={store.dropCaps}
+                      spellCheck={store.spellCheck}
                       focusMode={store.focusMode}
                       typewriterMode={store.typewriterMode}
                       onDocChange={store.updateActiveDocFromEditor}
@@ -766,6 +770,7 @@ export function App() {
             sprintSeconds={sprintSeconds}
             typewriterMode={store.typewriterMode}
             focusMode={store.focusMode}
+            spellCheck={store.spellCheck}
             revisionState={activeTab.sidecar.revision}
             onSelectScreenplayElement={(t) =>
               screenplayRef.current?.setElementType(t)
@@ -774,6 +779,7 @@ export function App() {
             onSelectPanelElement={(t) => panelRef.current?.setElementType(t)}
             onToggleTypewriter={() => store.setTypewriterMode((v) => !v)}
             onToggleFocus={() => store.setFocusMode((v) => !v)}
+            onToggleSpellCheck={() => store.setSpellCheck((v) => !v)}
             onOpenWritingSettings={() => openSettingsAt("writing")}
             onOpenRevisionSettings={() => openSettingsAt("revisions")}
           />
@@ -844,11 +850,13 @@ export function App() {
             whitePages={store.whitePages}
             focusMode={store.focusMode}
             typewriterMode={store.typewriterMode}
+            spellCheck={store.spellCheck}
             novelLayout={store.novelLayout}
             dropCaps={store.dropCaps}
             paperSize={store.paperSize}
             showSceneNumbers={store.showSceneNumbers}
             autoContd={store.autoContd}
+            ghostSuggestions={store.ghostSuggestions}
             revisionState={activeTab?.sidecar.revision ?? null}
             sessionWordsDelta={store.sessionWordsDelta}
             sessionTargetWords={activeTab?.sidecar.session_target_words ?? 1000}
@@ -860,6 +868,7 @@ export function App() {
             onToggleWhitePages={() => store.setWhitePages((v) => !v)}
             onToggleFocus={() => store.setFocusMode((v) => !v)}
             onToggleTypewriter={() => store.setTypewriterMode((v) => !v)}
+            onToggleSpellCheck={() => store.setSpellCheck((v) => !v)}
             onSetNovelLayout={store.setNovelLayout}
             onSetScriptFormat={(fmt) => {
               if (!activeTab || activeTab.kind !== "screenplay") return;
@@ -877,6 +886,7 @@ export function App() {
             }
             onToggleSceneNumbers={() => store.setShowSceneNumbers((v) => !v)}
             onToggleAutoContd={() => store.setAutoContd((v) => !v)}
+            onToggleGhostSuggestions={() => store.setGhostSuggestions((v) => !v)}
             onToggleDualDialogue={() => screenplayRef.current?.toggleDualDialogue()}
             onToggleRevisionMode={store.toggleRevisionMode}
             onSelectRevisionSet={store.selectRevisionSet}

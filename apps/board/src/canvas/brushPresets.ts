@@ -59,6 +59,17 @@ export const BRUSH_PRESETS: BrushPreset[] = [
     texture: "smooth",
   },
   {
+    id: "soft-airbrush",
+    name: "Soft Airbrush",
+    size: 48,
+    opacity: 0.35,
+    smoothing: 45,
+    taper: 0.1,
+    pressureSize: true,
+    cap: "round",
+    texture: "airbrush",
+  },
+  {
     id: "tech-liner",
     name: "Technical Liner",
     size: 3,

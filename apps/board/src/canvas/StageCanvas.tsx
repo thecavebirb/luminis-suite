@@ -30,9 +30,13 @@ import {
   pointToCameraLocal,
 } from "./cameraEngine";
 import { subscribeImageCache } from "./imageCache";
+import { PerspectiveRulerOverlay } from "./PerspectiveRulerOverlay";
+import { snapPointToPerspective } from "./perspectiveSnap";
+import { PointerStabilizer } from "./stabilizer";
 import { renderPanelLayers, resolvePointerPressure } from "./strokeEngine";
 import {
   buildShapeGeometry,
+  finalizeClosedLassoPoints,
   finalizeVectorPoints,
   flipStrokeAround,
   getCombinedBounds,
@@ -173,6 +177,9 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
   const cameraDragRef = useRef<CameraDragState | null>(null);
 
   const [containerSize, setContainerSize] = useState({ width: 960, height: 540 });
+  const pointerStabilizerRef = useRef(new PointerStabilizer());
+  const perspectiveAnchorRef = useRef<{ x: number; y: number; pressure: number } | null>(null);
+  const perspectiveRayRef = useRef<number | null>(null);
   const [viewport, setViewport] = useState<Viewport>({
     zoom: 0.45,
     panX: 0,
@@ -1143,7 +1150,8 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
         pt.x + 1,
         pt.y + 1,
         e.shiftKey,
-        e.altKey
+        e.altKey,
+        shape.polygonSides ?? 5
       );
       liveStrokeRef.current = {
         id: createId("shape"),
@@ -1167,6 +1175,30 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
       return;
     }
 
+    if (brush.tool === "lassoFill") {
+      const startPt = { x: pt.x, y: pt.y, pressure: 0.7 };
+      pointerStabilizerRef.current.reset(startPt);
+      liveStrokeRef.current = {
+        id: createId("lasso"),
+        kind: "shape",
+        presetId: "lassoFill",
+        color: brush.color,
+        fillColor: brush.color,
+        size: 0,
+        opacity: brush.opacity,
+        taper: 0,
+        pressureSize: false,
+        cap: "round",
+        texture: "smooth",
+        rotation: 0,
+        closed: true,
+        points: [startPt],
+      };
+      isDrawingRef.current = true;
+      drawStageRef.current();
+      return;
+    }
+
     if (brush.tool === "eraser" && brush.eraserMode === "stroke") {
       isStrokeErasingRef.current = true;
       eraseVectorStrokesAt(pt.x, pt.y);
@@ -1174,8 +1206,12 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
     }
 
     const pressure = resolvePointerPressure(e.nativeEvent, null, pt.x, pt.y);
+    const startPt = { x: pt.x, y: pt.y, pressure };
+    straightOriginRef.current = startPt;
+    pointerStabilizerRef.current.reset(startPt);
+    perspectiveAnchorRef.current = startPt;
+    perspectiveRayRef.current = null;
     const isEraser = brush.tool === "eraser";
-    straightOriginRef.current = { x: pt.x, y: pt.y, pressure };
     liveStrokeRef.current = {
       id: createId("stroke"),
       kind: isEraser ? "eraser" : "brush",
@@ -1440,11 +1476,48 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
         pt.x,
         pt.y,
         e.shiftKey,
-        e.altKey
+        e.altKey,
+        shape.polygonSides ?? 5
       );
       stroke.points = geom.points;
       stroke.closed = geom.closed;
       drawStageRef.current();
+      return;
+    }
+
+    if (stroke.presetId === "lassoFill") {
+      const rawCoalesced =
+        typeof e.nativeEvent.getCoalescedEvents === "function"
+          ? e.nativeEvent.getCoalescedEvents()
+          : [];
+      const events = rawCoalesced.length > 0 ? rawCoalesced : [e.nativeEvent];
+      const lassoSmooth = Math.max(brush.smoothing, 40);
+      const stabAmount = brush.stabilizer ?? 0;
+      const stabMode = brush.stabilizerMode ?? "weighted";
+      let added = false;
+
+      for (const ev of events) {
+        const raw = screenToArtboard(ev.clientX, ev.clientY);
+        const last = stroke.points[stroke.points.length - 1] ?? null;
+        const nextPt =
+          stabAmount > 0
+            ? pointerStabilizerRef.current.step(
+                { x: raw.x, y: raw.y, pressure: 0.7 },
+                stabAmount,
+                stabMode
+              )
+            : last
+              ? stabilizePoint(last, raw.x, raw.y, 0.7, lassoSmooth)
+              : { x: raw.x, y: raw.y, pressure: 0.7 };
+
+        if (!last || Math.hypot(nextPt.x - last.x, nextPt.y - last.y) >= 2.5) {
+          stroke.points.push(nextPt);
+          added = true;
+        }
+      }
+      if (added) {
+        drawStageRef.current();
+      }
       return;
     }
 
@@ -1473,15 +1546,51 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
     const events = rawCoalesced.length > 0 ? rawCoalesced : [e.nativeEvent];
 
     const smoothing = brush.tool === "eraser" ? 15 : brush.smoothing;
+    const stabAmount = brush.tool === "eraser" ? 0 : brush.stabilizer ?? 0;
+    const stabMode = brush.stabilizerMode ?? "weighted";
+    const ruler = guides.perspectiveRuler;
 
     for (const ev of events) {
       const raw = screenToArtboard(ev.clientX, ev.clientY);
       const last = stroke.points[stroke.points.length - 1] ?? null;
       const rawPressure = resolvePointerPressure(ev, last, raw.x, raw.y);
 
-      const nextPt = last
-        ? stabilizePoint(last, raw.x, raw.y, rawPressure, smoothing)
-        : { x: raw.x, y: raw.y, pressure: rawPressure };
+      let nextPt =
+        stabAmount > 0
+          ? pointerStabilizerRef.current.step(
+              { x: raw.x, y: raw.y, pressure: rawPressure },
+              stabAmount,
+              stabMode
+            )
+          : last
+            ? stabilizePoint(last, raw.x, raw.y, rawPressure, smoothing)
+            : { x: raw.x, y: raw.y, pressure: rawPressure };
+
+      if (
+        brush.tool === "brush" &&
+        ruler?.enabled &&
+        ruler.snapToRuler &&
+        perspectiveAnchorRef.current
+      ) {
+        const snapped = snapPointToPerspective(
+          perspectiveAnchorRef.current,
+          nextPt,
+          ruler,
+          project.resolution.width,
+          project.resolution.height,
+          perspectiveRayRef.current
+        );
+        if (
+          perspectiveRayRef.current === null &&
+          Math.hypot(
+            nextPt.x - perspectiveAnchorRef.current.x,
+            nextPt.y - perspectiveAnchorRef.current.y
+          ) >= 6
+        ) {
+          perspectiveRayRef.current = snapped.rayAngle;
+        }
+        nextPt = snapped.point;
+      }
 
       if (last && Math.hypot(nextPt.x - last.x, nextPt.y - last.y) < 1.0) {
         continue;
@@ -1617,7 +1726,23 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
     }
 
     if (activePanel && activeLayer && rawFinished.points.length > 0) {
-      if (rawFinished.kind === "shape") {
+      if (rawFinished.presetId === "lassoFill") {
+        const flushed =
+          (brush.stabilizer ?? 0) > 0 ? pointerStabilizerRef.current.flush() : [];
+        const combined = flushed.length
+          ? [...rawFinished.points, ...flushed]
+          : rawFinished.points;
+        const smoothPoints = finalizeClosedLassoPoints(
+          combined,
+          Math.max(brush.smoothing, 45)
+        );
+        if (smoothPoints.length >= 3) {
+          boardActions.addStroke(activePanel.id, activeLayer.id, {
+            ...rawFinished,
+            points: smoothPoints,
+          });
+        }
+      } else if (rawFinished.kind === "shape") {
         const pt = screenToArtboard(e.clientX, e.clientY);
         const draggedDist = shapeOrigin
           ? Math.hypot(pt.x - shapeOrigin.x, pt.y - shapeOrigin.y)
@@ -1626,8 +1751,15 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
           boardActions.addStroke(activePanel.id, activeLayer.id, rawFinished);
         }
       } else {
+        const flushed =
+          (brush.stabilizer ?? 0) > 0 && brush.tool === "brush"
+            ? pointerStabilizerRef.current.flush()
+            : [];
+        const combined = flushed.length
+          ? [...rawFinished.points, ...flushed]
+          : rawFinished.points;
         const optimizedPoints = finalizeVectorPoints(
-          rawFinished.points,
+          combined,
           brush.tool === "eraser" ? 15 : brush.smoothing
         );
         boardActions.addStroke(activePanel.id, activeLayer.id, {
@@ -1924,6 +2056,15 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
         }}
       />
 
+      {guides.perspectiveRuler?.enabled && (
+        <PerspectiveRulerOverlay
+          ruler={guides.perspectiveRuler}
+          width={containerSize.width}
+          height={containerSize.height}
+          onChange={(next) => boardActions.setPerspectiveRuler(next)}
+        />
+      )}
+
       {showBrushCursor && (
         <div
           className={`brush-cursor ${brush.tool === "eraser" ? "is-eraser" : ""}`}
@@ -2102,6 +2243,61 @@ export function StageCanvas({ onExportPanel }: StageCanvasProps) {
                   />
                   <span>Camera Frame Overlay</span>
                 </label>
+                <label className="pop-check-row">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(guides.perspectiveRuler?.enabled)}
+                    onChange={() => boardActions.togglePerspectiveRuler()}
+                  />
+                  <span>Perspective Ruler</span>
+                </label>
+                {guides.perspectiveRuler?.enabled && (
+                  <div style={{ paddingLeft: 18, display: "flex", flexDirection: "column", gap: 6 }}>
+                    <div style={{ display: "flex", gap: 4 }}>
+                      {(["1pt", "2pt", "3pt"] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          className={`hud-btn ${guides.perspectiveRuler?.mode === m ? "is-active-hud" : ""}`}
+                          onClick={() =>
+                            boardActions.setPerspectiveRuler({
+                              ...guides.perspectiveRuler!,
+                              mode: m,
+                            })
+                          }
+                        >
+                          {m.toUpperCase()}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="pop-check-row">
+                      <input
+                        type="checkbox"
+                        checked={guides.perspectiveRuler.snapToRuler}
+                        onChange={(e) =>
+                          boardActions.setPerspectiveRuler({
+                            ...guides.perspectiveRuler!,
+                            snapToRuler: e.target.checked,
+                          })
+                        }
+                      />
+                      <span>Snap Strokes</span>
+                    </label>
+                    <label className="pop-check-row">
+                      <input
+                        type="checkbox"
+                        checked={guides.perspectiveRuler.editHandles}
+                        onChange={(e) =>
+                          boardActions.setPerspectiveRuler({
+                            ...guides.perspectiveRuler!,
+                            editHandles: e.target.checked,
+                          })
+                        }
+                      />
+                      <span>Edit Vanishing Points</span>
+                    </label>
+                  </div>
+                )}
               </div>
             </div>
           )}
