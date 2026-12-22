@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { applyThemeToDocument } from "@luminis/ui-tokens/themes";
 import { extractErrorMessage } from "./bridge/tauriBridge";
@@ -20,9 +20,13 @@ import {
   type SettingsTab,
 } from "./components";
 import { useAppUpdater } from "./hooks/useAppUpdater";
-import { DockablePanelGroup } from "./components/DockablePanelGroup";
+import {
+  DockablePanelGroup,
+  PANEL_ICONS,
+} from "./components/DockablePanelGroup";
 import {
   DEFAULT_WORKSPACE_LAYOUT,
+  PANEL_LABELS,
   WORKSPACE_PRESETS,
   loadWorkspaceLayout,
   saveWorkspaceLayout,
@@ -68,6 +72,22 @@ export function App() {
   const [workspaceLayout, setWorkspaceLayout] = useState<WorkspaceLayoutState>(() =>
     loadWorkspaceLayout()
   );
+  const workspaceLayoutRef = useRef(workspaceLayout);
+  workspaceLayoutRef.current = workspaceLayout;
+  const workspaceViewRef = useRef(workspaceView);
+  workspaceViewRef.current = workspaceView;
+
+  const [panelDrag, setPanelDrag] = useState<{
+    panelId: PanelId;
+    sourceGroupId: string;
+    x: number;
+    y: number;
+    targetZone: DockZone;
+    targetGroupId?: string;
+    edgeHint: "left" | "right" | "bottom" | null;
+  } | null>(null);
+  const panelDragRef = useRef(panelDrag);
+  panelDragRef.current = panelDrag;
 
   useEffect(() => {
     saveWorkspaceLayout(workspaceLayout);
@@ -115,6 +135,14 @@ export function App() {
     targetGroupId?: string,
     dropPos?: { x: number; y: number }
   ) => {
+    if (targetZone === "left") {
+      boardActions.updateLayout({ showToolRail: true });
+    } else if (targetZone === "right") {
+      boardActions.updateLayout({ showInspector: true });
+    } else if (targetZone === "bottom") {
+      boardActions.updateLayout({ showTimeline: true });
+    }
+
     setWorkspaceLayout((prev) => {
       const stripped = prev.groups
         .map((g) => {
@@ -139,8 +167,8 @@ export function App() {
           size: 280,
           x: dropPos?.x ?? 160,
           y: dropPos?.y ?? 100,
-          width: 280,
-          height: 360,
+          width: panelId === "timeline" ? 560 : 284,
+          height: panelId === "timeline" ? 260 : 380,
         };
         return { ...prev, groups: [...stripped, newGroup] };
       }
@@ -155,7 +183,14 @@ export function App() {
           panels: [panelId],
           activePanel: panelId,
           collapsed: false,
-          size: targetZone === "left" ? 54 : targetZone === "bottom" ? 210 : 276,
+          size:
+            targetZone === "left"
+              ? panelId === "tools"
+                ? 54
+                : 260
+              : targetZone === "bottom"
+                ? 210
+                : 276,
         };
         return { ...prev, groups: [...stripped, newGroup] };
       }
@@ -174,6 +209,112 @@ export function App() {
         }),
       };
     });
+  };
+
+  const resolvePanelDropTarget = (x: number, y: number) => {
+    const groups = workspaceLayoutRef.current.groups;
+    const inWall = workspaceViewRef.current === "wall";
+    const edgeBand = 52;
+    const topBarHeight = 44;
+
+    if (!inWall && y >= window.innerHeight - edgeBand) {
+      const bottom = groups.find((g) => g.zone === "bottom");
+      return {
+        targetZone: "bottom" as DockZone,
+        targetGroupId: bottom?.id,
+        edgeHint: "bottom" as const,
+      };
+    }
+    if (!inWall && x <= edgeBand && y >= topBarHeight) {
+      const left = groups.find((g) => g.zone === "left");
+      return {
+        targetZone: "left" as DockZone,
+        targetGroupId: left?.id,
+        edgeHint: "left" as const,
+      };
+    }
+    if (x >= window.innerWidth - edgeBand && y >= topBarHeight) {
+      const right = groups.find((g) => g.zone === "right");
+      return {
+        targetZone: "right" as DockZone,
+        targetGroupId: right?.id,
+        edgeHint: "right" as const,
+      };
+    }
+
+    const els = document.elementsFromPoint(x, y);
+    for (const el of els) {
+      const groupEl = (el as HTMLElement).closest?.("[data-dock-group-id]") as HTMLElement | null;
+      if (groupEl) {
+        const groupId = groupEl.dataset.dockGroupId;
+        const zone = groupEl.dataset.dockZone as DockZone | undefined;
+        if (groupId && zone) {
+          return {
+            targetZone: zone,
+            targetGroupId: groupId,
+            edgeHint: null,
+          };
+        }
+      }
+    }
+
+    return {
+      targetZone: "floating" as DockZone,
+      targetGroupId: undefined,
+      edgeHint: null,
+    };
+  };
+
+  const handleStartPanelDrag = (
+    panelId: PanelId,
+    sourceGroupId: string,
+    clientX: number,
+    clientY: number
+  ) => {
+    const resolved = resolvePanelDropTarget(clientX, clientY);
+    const next = {
+      panelId,
+      sourceGroupId,
+      x: clientX,
+      y: clientY,
+      ...resolved,
+    };
+    panelDragRef.current = next;
+    setPanelDrag(next);
+  };
+
+  const handleUpdatePanelDrag = (clientX: number, clientY: number) => {
+    const cur = panelDragRef.current;
+    if (!cur) return;
+    const resolved = resolvePanelDropTarget(clientX, clientY);
+    const next = {
+      ...cur,
+      x: clientX,
+      y: clientY,
+      ...resolved,
+    };
+    panelDragRef.current = next;
+    setPanelDrag(next);
+  };
+
+  const handleEndPanelDrag = (clientX: number, clientY: number) => {
+    const cur = panelDragRef.current;
+    panelDragRef.current = null;
+    setPanelDrag(null);
+    if (!cur) return;
+    const resolved = resolvePanelDropTarget(clientX, clientY);
+    if (resolved.targetGroupId && resolved.targetGroupId === cur.sourceGroupId) {
+      return;
+    }
+    handleMovePanel(cur.panelId, resolved.targetZone, resolved.targetGroupId, {
+      x: Math.max(12, Math.min(window.innerWidth - 300, clientX - 120)),
+      y: Math.max(48, Math.min(window.innerHeight - 120, clientY - 16)),
+    });
+  };
+
+  const handleCancelPanelDrag = () => {
+    panelDragRef.current = null;
+    setPanelDrag(null);
   };
 
   const handleUpdateFloating = (
@@ -924,19 +1065,28 @@ export function App() {
   const scaledTimelineHeight = Math.round(layout.timelineHeight * layout.uiScale);
 
   const isWallView = workspaceView === "wall";
-  const showTimelineRow = !isWallView && layout.showTimeline;
+  const showLeftDock = !isWallView && layout.showToolRail && Boolean(leftGroup);
+  const showRightDock = layout.showInspector && Boolean(rightGroup);
+  const showTimelineRow = !isWallView && layout.showTimeline && Boolean(bottomGroup);
+  const isLeftCompactRail =
+    Boolean(leftGroup) &&
+    leftGroup!.panels.length === 1 &&
+    leftGroup!.panels[0] === "tools";
+  const effectiveLeftWidth = isLeftCompactRail
+    ? railWidth
+    : Math.round((leftGroup?.size && leftGroup.size > 80 ? leftGroup.size : 260) * layout.uiScale);
 
   const shellStyle: CSSProperties = {
     gridTemplateRows: showTimelineRow
-      ? `auto minmax(0, 1fr) 5px ${scaledTimelineHeight}px`
+      ? `auto minmax(0, 1fr) 5px ${bottomGroup?.collapsed ? "auto" : `${scaledTimelineHeight}px`}`
       : `auto minmax(0, 1fr)`,
     ["--ui-scale" as string]: String(layout.uiScale),
   };
 
   const workspaceColumns: string[] = [];
-  if (!isWallView && layout.showToolRail) workspaceColumns.push(`${railWidth}px`);
+  if (showLeftDock) workspaceColumns.push(`${effectiveLeftWidth}px`);
   workspaceColumns.push("minmax(0, 1fr)");
-  if (layout.showInspector) {
+  if (showRightDock) {
     workspaceColumns.push("5px", `${scaledInspectorWidth}px`);
   }
 
@@ -1015,40 +1165,36 @@ export function App() {
         className="board-workspace"
         style={{ gridTemplateColumns: workspaceColumns.join(" ") }}
       >
-        {!isWallView && layout.showToolRail && leftGroup && (
+        {showLeftDock && leftGroup && (
           <DockablePanelGroup
             group={leftGroup}
             renderPanel={renderModularPanel}
             onSelectTab={handleSelectTab}
             onToggleCollapse={handleToggleCollapse}
             onClosePanel={handleClosePanel}
-            onMovePanel={handleMovePanel}
             onUpdateFloating={handleUpdateFloating}
+            isDropTarget={
+              panelDrag !== null &&
+              panelDrag.targetGroupId === leftGroup.id &&
+              panelDrag.sourceGroupId !== leftGroup.id
+            }
+            draggingPanelId={panelDrag?.panelId ?? null}
+            onStartPanelDrag={handleStartPanelDrag}
+            onUpdatePanelDrag={handleUpdatePanelDrag}
+            onEndPanelDrag={handleEndPanelDrag}
+            onCancelPanelDrag={handleCancelPanelDrag}
           />
         )}
 
         {isWallView ? (
           <WallView onExportPanel={openPanelExport} />
         ) : (
-          <main
-            className="board-stage"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              const panelId = e.dataTransfer.getData("text/panel-id") as PanelId;
-              if (panelId) {
-                e.preventDefault();
-                handleMovePanel(panelId, "floating", undefined, {
-                  x: e.clientX - 120,
-                  y: e.clientY - 14,
-                });
-              }
-            }}
-          >
+          <main className="board-stage">
             <StageCanvas onExportPanel={openPanelExport} />
           </main>
         )}
 
-        {layout.showInspector && rightGroup && (
+        {showRightDock && rightGroup && (
           <>
             <div
               className="workspace-splitter-v"
@@ -1065,8 +1211,17 @@ export function App() {
                 onSelectTab={handleSelectTab}
                 onToggleCollapse={handleToggleCollapse}
                 onClosePanel={handleClosePanel}
-                onMovePanel={handleMovePanel}
                 onUpdateFloating={handleUpdateFloating}
+                isDropTarget={
+                  panelDrag !== null &&
+                  panelDrag.targetGroupId === rightGroup.id &&
+                  panelDrag.sourceGroupId !== rightGroup.id
+                }
+                draggingPanelId={panelDrag?.panelId ?? null}
+                onStartPanelDrag={handleStartPanelDrag}
+                onUpdatePanelDrag={handleUpdatePanelDrag}
+                onEndPanelDrag={handleEndPanelDrag}
+                onCancelPanelDrag={handleCancelPanelDrag}
               />
             </aside>
           </>
@@ -1089,8 +1244,17 @@ export function App() {
             onSelectTab={handleSelectTab}
             onToggleCollapse={handleToggleCollapse}
             onClosePanel={handleClosePanel}
-            onMovePanel={handleMovePanel}
             onUpdateFloating={handleUpdateFloating}
+            isDropTarget={
+              panelDrag !== null &&
+              panelDrag.targetGroupId === bottomGroup.id &&
+              panelDrag.sourceGroupId !== bottomGroup.id
+            }
+            draggingPanelId={panelDrag?.panelId ?? null}
+            onStartPanelDrag={handleStartPanelDrag}
+            onUpdatePanelDrag={handleUpdatePanelDrag}
+            onEndPanelDrag={handleEndPanelDrag}
+            onCancelPanelDrag={handleCancelPanelDrag}
           />
         </>
       )}
@@ -1103,10 +1267,66 @@ export function App() {
           onSelectTab={handleSelectTab}
           onToggleCollapse={handleToggleCollapse}
           onClosePanel={handleClosePanel}
-          onMovePanel={handleMovePanel}
           onUpdateFloating={handleUpdateFloating}
+          isDropTarget={
+            panelDrag !== null &&
+            panelDrag.targetGroupId === fg.id &&
+            panelDrag.sourceGroupId !== fg.id
+          }
+          draggingPanelId={panelDrag?.panelId ?? null}
+          onStartPanelDrag={handleStartPanelDrag}
+          onUpdatePanelDrag={handleUpdatePanelDrag}
+          onEndPanelDrag={handleEndPanelDrag}
+          onCancelPanelDrag={handleCancelPanelDrag}
         />
       ))}
+
+      {panelDrag && (
+        <div className="dock-drag-overlay" aria-hidden="true">
+          {!isWallView && (
+            <div
+              className={`dock-edge-zone dock-edge-left ${panelDrag.edgeHint === "left" ? "is-active" : ""}`}
+            >
+              <span>Dock Left</span>
+            </div>
+          )}
+          <div
+            className={`dock-edge-zone dock-edge-right ${panelDrag.edgeHint === "right" ? "is-active" : ""}`}
+          >
+            <span>Dock Right</span>
+          </div>
+          {!isWallView && (
+            <div
+              className={`dock-edge-zone dock-edge-bottom ${panelDrag.edgeHint === "bottom" ? "is-active" : ""}`}
+            >
+              <span>Dock Bottom</span>
+            </div>
+          )}
+          <div
+            className="dock-drag-ghost"
+            style={{
+              left: panelDrag.x + 14,
+              top: panelDrag.y + 14,
+            }}
+          >
+            {createElement(PANEL_ICONS[panelDrag.panelId], { size: 13 })}
+            <span>{PANEL_LABELS[panelDrag.panelId]}</span>
+            <span className="dock-drag-ghost-hint">
+              {panelDrag.targetGroupId === panelDrag.sourceGroupId
+                ? "Keep here"
+                : panelDrag.edgeHint === "left"
+                  ? "Dock Left"
+                  : panelDrag.edgeHint === "right"
+                    ? "Dock Right"
+                    : panelDrag.edgeHint === "bottom"
+                      ? "Dock Bottom"
+                      : panelDrag.targetGroupId
+                        ? "Add Tab"
+                        : "Float"}
+            </span>
+          </div>
+        </div>
+      )}
 
       {settingsTab && (
         <BoardSettingsModal

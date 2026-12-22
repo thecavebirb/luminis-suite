@@ -5662,9 +5662,19 @@ html[data-color-scheme="light"] .pill-split-group .tl-btn:hover:not(:disabled) {
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 500;
-  cursor: pointer;
+  cursor: grab;
   white-space: nowrap;
-  transition: color var(--transition-fast), background var(--transition-fast);
+  touch-action: none;
+  user-select: none;
+  transition: color var(--transition-fast), background var(--transition-fast), opacity var(--transition-fast);
+}
+
+.dock-panel-tab:active {
+  cursor: grabbing;
+}
+
+.dock-panel-tab.is-dragging {
+  opacity: 0.45;
 }
 
 .dock-panel-tab:hover {
@@ -5726,4 +5736,125 @@ html[data-color-scheme="light"] .pill-split-group .tl-btn:hover:not(:disabled) {
 .dock-panel-content {
   height: 100%;
   animation: panelReveal 180ms var(--ease-spring);
+}
+
+.dock-floating-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  touch-action: none;
+  z-index: 5;
+}
+
+.dock-floating-resize-handle::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  opacity: 0.45;
+  transition: opacity var(--transition-fast);
+}
+
+.dock-floating-resize-handle:hover::after {
+  opacity: 0.9;
+}
+
+.dock-drag-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  user-select: none;
+}
+
+.dock-edge-zone {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 36%, transparent);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.dock-edge-zone.is-active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.dock-edge-left {
+  top: 44px;
+  left: 0;
+  bottom: 52px;
+  width: 48px;
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+}
+
+.dock-edge-left span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.dock-edge-right {
+  top: 44px;
+  right: 0;
+  bottom: 52px;
+  width: 48px;
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+}
+
+.dock-edge-right span {
+  writing-mode: vertical-rl;
+}
+
+.dock-edge-bottom {
+  left: 48px;
+  right: 48px;
+  bottom: 0;
+  height: 44px;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+}
+
+.dock-drag-ghost {
+  position: fixed;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-panel);
+  border: 1px solid var(--accent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dock-drag-ghost-hint {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
 }

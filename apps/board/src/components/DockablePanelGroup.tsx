@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import {
   ChevronDown,
   ChevronRight,
@@ -13,12 +13,11 @@ import {
 } from "lucide-react";
 import {
   PANEL_LABELS,
-  type DockZone,
   type PanelGroupConfig,
   type PanelId,
 } from "../types/workspaceLayout";
 
-const PANEL_ICONS: Record<PanelId, React.ComponentType<{ size?: number }>> = {
+export const PANEL_ICONS: Record<PanelId, React.ComponentType<{ size?: number }>> = {
   tools: Wrench,
   layers: Layers,
   color: Palette,
@@ -27,17 +26,29 @@ const PANEL_ICONS: Record<PanelId, React.ComponentType<{ size?: number }>> = {
   timeline: Film,
 };
 
+const DRAG_THRESHOLD_PX = 6;
+
 interface DockablePanelGroupProps {
   group: PanelGroupConfig;
   renderPanel: (panelId: PanelId) => React.ReactNode;
   onSelectTab: (groupId: string, panelId: PanelId) => void;
   onToggleCollapse: (groupId: string) => void;
   onClosePanel: (groupId: string, panelId: PanelId) => void;
-  onMovePanel: (panelId: PanelId, targetZone: DockZone, targetGroupId?: string) => void;
   onUpdateFloating: (
     groupId: string,
     patch: Partial<Pick<PanelGroupConfig, "x" | "y" | "width" | "height">>
   ) => void;
+  isDropTarget?: boolean;
+  draggingPanelId?: PanelId | null;
+  onStartPanelDrag: (
+    panelId: PanelId,
+    sourceGroupId: string,
+    clientX: number,
+    clientY: number
+  ) => void;
+  onUpdatePanelDrag: (clientX: number, clientY: number) => void;
+  onEndPanelDrag: (clientX: number, clientY: number) => void;
+  onCancelPanelDrag: () => void;
 }
 
 export const DockablePanelGroup: React.FC<DockablePanelGroupProps> = ({
@@ -46,8 +57,13 @@ export const DockablePanelGroup: React.FC<DockablePanelGroupProps> = ({
   onSelectTab,
   onToggleCollapse,
   onClosePanel,
-  onMovePanel,
   onUpdateFloating,
+  isDropTarget = false,
+  draggingPanelId = null,
+  onStartPanelDrag,
+  onUpdatePanelDrag,
+  onEndPanelDrag,
+  onCancelPanelDrag,
 }) => {
   const dragRef = useRef<{
     startX: number;
@@ -55,7 +71,13 @@ export const DockablePanelGroup: React.FC<DockablePanelGroupProps> = ({
     origX: number;
     origY: number;
   } | null>(null);
-  const [isDragOver, setIsDragOver] = useState(false);
+  const resizeRef = useRef<{
+    startX: number;
+    startY: number;
+    origW: number;
+    origH: number;
+  } | null>(null);
+  const suppressTabClickRef = useRef(false);
 
   if (group.panels.length === 0) return null;
 
@@ -66,7 +88,7 @@ export const DockablePanelGroup: React.FC<DockablePanelGroupProps> = ({
     group.activePanel !== "tools" && group.activePanel !== "timeline";
 
   const handleHeaderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isFloating) return;
+    if (!isFloating || e.button !== 0) return;
     if ((e.target as HTMLElement).closest("button")) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
@@ -82,8 +104,8 @@ export const DockablePanelGroup: React.FC<DockablePanelGroupProps> = ({
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
     onUpdateFloating(group.id, {
-      x: Math.max(0, dragRef.current.origX + dx),
-      y: Math.max(40, dragRef.current.origY + dy),
+      x: Math.max(0, Math.min(window.innerWidth - 120, dragRef.current.origX + dx)),
+      y: Math.max(40, Math.min(window.innerHeight - 60, dragRef.current.origY + dy)),
     });
   };
 
@@ -91,9 +113,106 @@ export const DockablePanelGroup: React.FC<DockablePanelGroupProps> = ({
     dragRef.current = null;
   };
 
+  const handleResizePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isFloating || e.button !== 0) return;
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    resizeRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origW: group.width ?? 284,
+      origH: group.height ?? 380,
+    };
+  };
+
+  const handleResizePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!resizeRef.current) return;
+    const dx = e.clientX - resizeRef.current.startX;
+    const dy = e.clientY - resizeRef.current.startY;
+    onUpdateFloating(group.id, {
+      width: Math.max(220, Math.min(window.innerWidth - 40, resizeRef.current.origW + dx)),
+      height: Math.max(180, Math.min(window.innerHeight - 60, resizeRef.current.origH + dy)),
+    });
+  };
+
+  const handleResizePointerUp = () => {
+    resizeRef.current = null;
+  };
+
+  const handleTabPointerDown = (
+    e: React.PointerEvent<HTMLButtonElement>,
+    pid: PanelId
+  ) => {
+    if (e.button !== 0) return;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const pointerId = e.pointerId;
+    let started = false;
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      if (!started) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_THRESHOLD_PX) {
+          return;
+        }
+        started = true;
+        suppressTabClickRef.current = true;
+        onStartPanelDrag(pid, group.id, ev.clientX, ev.clientY);
+      } else {
+        onUpdatePanelDrag(ev.clientX, ev.clientY);
+      }
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      cleanup();
+      if (started) {
+        onEndPanelDrag(ev.clientX, ev.clientY);
+        requestAnimationFrame(() => {
+          suppressTabClickRef.current = false;
+        });
+      }
+    };
+
+    const onCancel = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      cleanup();
+      if (started) {
+        onCancelPanelDrag();
+        requestAnimationFrame(() => {
+          suppressTabClickRef.current = false;
+        });
+      }
+    };
+
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") {
+        cleanup();
+        if (started) {
+          onCancelPanelDrag();
+          suppressTabClickRef.current = false;
+        }
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("keydown", onKeyDown);
+  };
+
   return (
     <section
-      className={`dock-panel-group dock-zone-${group.zone} ${isFloating ? "is-floating" : ""} ${isCompactRail ? "is-compact-rail" : ""} ${isDragOver ? "is-drag-over" : ""}`}
+      data-dock-group-id={group.id}
+      data-dock-zone={group.zone}
+      className={`dock-panel-group dock-zone-${group.zone} ${isFloating ? "is-floating" : ""} ${isCompactRail ? "is-compact-rail" : ""} ${isDropTarget ? "is-drag-over" : ""}`}
       style={
         isFloating
           ? {
@@ -106,29 +225,13 @@ export const DockablePanelGroup: React.FC<DockablePanelGroupProps> = ({
             }
           : undefined
       }
-      onDragOver={(e) => {
-        e.preventDefault();
-        if (!isDragOver) setIsDragOver(true);
-      }}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-          setIsDragOver(false);
-        }
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        setIsDragOver(false);
-        const panelId = e.dataTransfer.getData("text/panel-id") as PanelId;
-        if (panelId) {
-          onMovePanel(panelId, group.zone, group.id);
-        }
-      }}
     >
       <header
         className="dock-panel-header"
         onPointerDown={handleHeaderPointerDown}
         onPointerMove={handleHeaderPointerMove}
         onPointerUp={handleHeaderPointerUp}
+        onPointerCancel={handleHeaderPointerUp}
       >
         <div className="dock-panel-tabs" role="tablist">
           {isFloating && (
@@ -144,13 +247,12 @@ export const DockablePanelGroup: React.FC<DockablePanelGroupProps> = ({
                 key={pid}
                 type="button"
                 role="tab"
-                draggable
                 aria-selected={active}
-                className={`dock-panel-tab ${active ? "is-active" : ""}`}
-                onClick={() => onSelectTab(group.id, pid)}
-                onDragStart={(e) => {
-                  e.dataTransfer.setData("text/panel-id", pid);
-                  e.dataTransfer.effectAllowed = "move";
+                className={`dock-panel-tab ${active ? "is-active" : ""} ${draggingPanelId === pid ? "is-dragging" : ""}`}
+                onPointerDown={(e) => handleTabPointerDown(e, pid)}
+                onClick={() => {
+                  if (suppressTabClickRef.current) return;
+                  onSelectTab(group.id, pid);
                 }}
                 title={`${PANEL_LABELS[pid]} — Drag tab to dock or float`}
               >
@@ -190,6 +292,17 @@ export const DockablePanelGroup: React.FC<DockablePanelGroupProps> = ({
             {renderPanel(group.activePanel)}
           </div>
         </div>
+      )}
+
+      {isFloating && !group.collapsed && (
+        <div
+          className="dock-floating-resize-handle"
+          onPointerDown={handleResizePointerDown}
+          onPointerMove={handleResizePointerMove}
+          onPointerUp={handleResizePointerUp}
+          onPointerCancel={handleResizePointerUp}
+          title="Drag to resize panel"
+        />
       )}
     </section>
   );
