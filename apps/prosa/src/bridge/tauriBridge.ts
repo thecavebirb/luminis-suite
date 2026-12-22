@@ -63,6 +63,8 @@ function browserPickTextFile(accept: string): Promise<{ name: string; text: stri
   });
 }
 
+const MAX_COVER_IMAGE_BYTES = 16 * 1024 * 1024;
+
 function browserPickImageDataUrl(): Promise<string | null> {
   return new Promise((resolve) => {
     const input = document.createElement("input");
@@ -70,7 +72,7 @@ function browserPickImageDataUrl(): Promise<string | null> {
     input.accept = "image/png,image/jpeg,image/webp";
     input.onchange = () => {
       const file = input.files?.[0];
-      if (!file) {
+      if (!file || file.size > MAX_COVER_IMAGE_BYTES) {
         resolve(null);
         return;
       }
@@ -84,14 +86,7 @@ function browserPickImageDataUrl(): Promise<string | null> {
 }
 
 export async function pickCoverImage(): Promise<string | null> {
-  if (!isTauriEnv()) {
-    return browserPickImageDataUrl();
-  }
-  const selected = await dialogOpen({
-    multiple: false,
-    filters: [{ name: "Cover Images", extensions: ["png", "jpg", "jpeg", "webp"] }],
-  });
-  return typeof selected === "string" ? selected : null;
+  return browserPickImageDataUrl();
 }
 
 export async function pickAndImportFdx(): Promise<OpenFileResult | null> {

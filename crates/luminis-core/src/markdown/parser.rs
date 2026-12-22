@@ -209,13 +209,11 @@ fn unquote_yaml(s: &str) -> String {
 }
 
 fn parse_synopsis_comment(trimmed: &str) -> Option<String> {
-    if trimmed.starts_with("<!--") && trimmed.ends_with("-->") {
-        let inner = trimmed[4..trimmed.len() - 3].trim();
-        if let Some(rest) = inner.strip_prefix("synopsis:") {
-            return Some(rest.trim().to_string());
-        }
-    }
-    None
+    let inner = trimmed
+        .strip_prefix("<!--")
+        .and_then(|s| s.strip_suffix("-->"))?
+        .trim();
+    inner.strip_prefix("synopsis:").map(|rest| rest.trim().to_string())
 }
 
 fn is_scene_break(trimmed: &str) -> bool {

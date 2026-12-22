@@ -194,7 +194,14 @@ export async function buildZipArchiveCompressed(
   return out;
 }
 
-async function inflateRawBytes(compressed: Uint8Array): Promise<Uint8Array> {
+const MAX_ZIP_ENTRIES = 10_000;
+const MAX_ENTRY_UNCOMPRESSED_BYTES = 100 * 1024 * 1024; // 100 MB
+const MAX_TOTAL_UNCOMPRESSED_BYTES = 512 * 1024 * 1024; // 512 MB
+
+async function inflateRawBytes(
+  compressed: Uint8Array,
+  maxBytes: number
+): Promise<Uint8Array> {
   if (typeof DecompressionStream === "undefined") {
     throw new Error("Deflate decompression is not supported in this runtime.");
   }
@@ -203,8 +210,35 @@ async function inflateRawBytes(compressed: Uint8Array): Promise<Uint8Array> {
   const stream = new Blob([copy.buffer])
     .stream()
     .pipeThrough(new DecompressionStream("deflate-raw"));
-  const buf = await new Response(stream).arrayBuffer();
-  return new Uint8Array(buf);
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error(
+          "Archive entry exceeds maximum allowed uncompressed size."
+        );
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
 }
 
 /**
@@ -230,9 +264,16 @@ export async function readZipArchive(
   }
 
   const entryCount = view.getUint16(eocdOffset + 10, true);
+  if (entryCount > MAX_ZIP_ENTRIES) {
+    throw new Error("Archive exceeds maximum allowed entry count.");
+  }
   const centralOffset = view.getUint32(eocdOffset + 16, true);
+  if (centralOffset > bytes.length) {
+    throw new Error("Corrupted .lboard archive (invalid central directory offset).");
+  }
   const files = new Map<string, Uint8Array>();
 
+  let totalUncompressed = 0;
   let cd = centralOffset;
   for (let i = 0; i < entryCount; i++) {
     if (cd + 46 > bytes.length || view.getUint32(cd, true) !== 0x02014b50) {
@@ -240,10 +281,15 @@ export async function readZipArchive(
     }
     const method = view.getUint16(cd + 10, true);
     const compSize = view.getUint32(cd + 20, true);
+    const uncompSize = view.getUint32(cd + 24, true);
     const nameLen = view.getUint16(cd + 28, true);
     const extraLen = view.getUint16(cd + 30, true);
     const commentLen = view.getUint16(cd + 32, true);
     const localOffset = view.getUint32(cd + 42, true);
+
+    if (cd + 46 + nameLen + extraLen + commentLen > bytes.length) {
+      throw new Error("Corrupted .lboard archive (truncated central directory entry).");
+    }
 
     const rawName = DEC.decode(bytes.subarray(cd + 46, cd + 46 + nameLen));
     const normName = rawName.replace(/\\/g, "/").replace(/^\/+/, "");
@@ -251,6 +297,13 @@ export async function readZipArchive(
 
     if (!normName || normName.endsWith("/")) {
       continue;
+    }
+
+    if (
+      uncompSize > MAX_ENTRY_UNCOMPRESSED_BYTES ||
+      totalUncompressed + uncompSize > MAX_TOTAL_UNCOMPRESSED_BYTES
+    ) {
+      throw new Error("Archive exceeds maximum allowed uncompressed size.");
     }
 
     if (
@@ -262,14 +315,27 @@ export async function readZipArchive(
     const lhNameLen = view.getUint16(localOffset + 26, true);
     const lhExtraLen = view.getUint16(localOffset + 28, true);
     const dataStart = localOffset + 30 + lhNameLen + lhExtraLen;
+    if (dataStart > bytes.length || dataStart + compSize > bytes.length) {
+      throw new Error("Corrupted .lboard archive (entry data out of bounds).");
+    }
     const slice = bytes.subarray(dataStart, dataStart + compSize);
 
+    const remainingBudget = Math.min(
+      MAX_ENTRY_UNCOMPRESSED_BYTES,
+      MAX_TOTAL_UNCOMPRESSED_BYTES - totalUncompressed
+    );
+
     if (method === 0) {
+      if (slice.byteLength > remainingBudget) {
+        throw new Error("Archive exceeds maximum allowed uncompressed size.");
+      }
       const copy = new Uint8Array(slice.byteLength);
       copy.set(slice);
+      totalUncompressed += copy.byteLength;
       files.set(normName, copy);
     } else if (method === 8) {
-      const inflated = await inflateRawBytes(slice);
+      const inflated = await inflateRawBytes(slice, remainingBudget);
+      totalUncompressed += inflated.byteLength;
       files.set(normName, inflated);
     } else {
       throw new Error(

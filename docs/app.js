@@ -155,6 +155,16 @@
     };
   };
 
+  const VALID_SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+
+  const sanitizeVersion = (raw) => {
+    const cleaned = String(raw || "").trim().replace(/^v/, "");
+    if (!VALID_SEMVER_RE.test(cleaned)) {
+      throw new Error("invalid version format");
+    }
+    return cleaned;
+  };
+
   // Primary source: updater manifest on raw.githubusercontent.com (no API rate limit).
   const versionFromManifest = async (appId) => {
     const res = await fetch(
@@ -164,7 +174,7 @@
     if (!res.ok) throw new Error(`manifest ${res.status}`);
     const data = await res.json();
     if (!data || typeof data.version !== "string") throw new Error("manifest version missing");
-    return data.version.replace(/^v/, "");
+    return sanitizeVersion(data.version);
   };
 
   // Fallback source: GitHub Releases API.
@@ -177,7 +187,7 @@
       (r) => !r.draft && !r.prerelease && typeof r.tag_name === "string" && r.tag_name.startsWith(prefix)
     );
     if (!release) throw new Error("no release");
-    return release.tag_name.slice(prefix.length);
+    return sanitizeVersion(release.tag_name.slice(prefix.length));
   };
 
   const resolvers = {};
@@ -243,12 +253,22 @@
         });
 
         document.querySelectorAll(`[data-os-links="${appId}"]`).forEach((container) => {
-          container.innerHTML = [
-            `<a href="${info.windows}">Windows</a>`,
-            `<a href="${info.macos}">macOS</a>`,
-            `<a href="${info.linux}">Linux</a>`,
-            `<a href="${info.releaseUrl}">Release notes</a>`,
-          ].join(" · ");
+          const items = [
+            { label: "Windows", href: info.windows },
+            { label: "macOS", href: info.macos },
+            { label: "Linux", href: info.linux },
+            { label: "Release notes", href: info.releaseUrl },
+          ];
+          const nodes = [];
+          items.forEach((item, idx) => {
+            if (idx > 0) nodes.push(document.createTextNode(" · "));
+            const a = document.createElement("a");
+            a.href = item.href;
+            a.rel = "noopener noreferrer";
+            a.textContent = item.label;
+            nodes.push(a);
+          });
+          container.replaceChildren(...nodes);
         });
       })
     );

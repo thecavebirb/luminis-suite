@@ -4,6 +4,10 @@ use std::path::{Component, Path, PathBuf};
 
 use luminis_board_core::project::BoardProject;
 use luminis_board_core::script_import::new_default_project;
+use tauri::{AppHandle, Manager};
+use tauri_plugin_fs::FsExt;
+
+const MAX_RECENT_PROJECTS: usize = 30;
 
 #[tauri::command]
 pub fn board_create_default_project(title: String) -> BoardProject {
@@ -42,6 +46,35 @@ fn decode_percent_utf8(input: &str) -> Result<String, String> {
     String::from_utf8(out).map_err(|_| "Invalid UTF-8 in path header.".into())
 }
 
+fn ensure_no_symlink_escape(root: &Path, target: &Path) -> Result<(), String> {
+    let canonical_root = match fs::canonicalize(root) {
+        Ok(c) => c,
+        Err(_) => return Ok(()),
+    };
+    let rel = target
+        .strip_prefix(root)
+        .map_err(|_| "Resolved path escaped project root.".to_string())?;
+
+    let mut cursor = root.to_path_buf();
+    for comp in rel.components() {
+        cursor.push(comp);
+        if let Ok(meta) = fs::symlink_metadata(&cursor) {
+            if meta.file_type().is_symlink() {
+                return Err(format!(
+                    "Refusing to traverse symbolic link inside project: {}",
+                    cursor.display()
+                ));
+            }
+            if let Ok(canon) = fs::canonicalize(&cursor) {
+                if !canon.starts_with(&canonical_root) {
+                    return Err("Resolved path escaped project root.".to_string());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn resolve_safe_rel_path(root: &Path, rel: &str) -> Result<PathBuf, String> {
     let mut target = root.to_path_buf();
     let mut pushed = false;
@@ -64,10 +97,100 @@ fn resolve_safe_rel_path(root: &Path, rel: &str) -> Result<PathBuf, String> {
     if !pushed {
         return Err("Relative path must not be empty.".into());
     }
+    ensure_no_symlink_escape(root, &target)?;
     Ok(target)
 }
 
+fn recent_projects_path(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("Failed to resolve app data dir: {e}"))?;
+    fs::create_dir_all(&dir).map_err(|e| format!("Failed to create app data dir: {e}"))?;
+    Ok(dir.join("recent_projects.json"))
+}
+
+fn load_recent_project_paths(app: &AppHandle) -> Vec<String> {
+    let Ok(path) = recent_projects_path(app) else {
+        return Vec::new();
+    };
+    fs::read_to_string(&path)
+        .ok()
+        .and_then(|s| serde_json::from_str::<Vec<String>>(&s).ok())
+        .unwrap_or_default()
+}
+
+fn record_recent_project_path(app: &AppHandle, path: &Path) {
+    let Ok(store_path) = recent_projects_path(app) else {
+        return;
+    };
+    let path_str = path.to_string_lossy().into_owned();
+    let mut list = load_recent_project_paths(app);
+    list.retain(|existing| !existing.eq_ignore_ascii_case(&path_str));
+    list.insert(0, path_str);
+    list.truncate(MAX_RECENT_PROJECTS);
+    if let Ok(json) = serde_json::to_string_pretty(&list) {
+        let _ = fs::write(&store_path, json);
+    }
+}
+
+fn path_matches_or_within(base: &Path, candidate: &Path) -> bool {
+    if base == candidate {
+        return true;
+    }
+    if let (Ok(cb), Ok(cc)) = (fs::canonicalize(base), fs::canonicalize(candidate)) {
+        if cc == cb || cc.starts_with(&cb) {
+            return true;
+        }
+    }
+    #[cfg(windows)]
+    {
+        if base
+            .to_string_lossy()
+            .eq_ignore_ascii_case(&candidate.to_string_lossy())
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn ensure_authorized_path(app: &AppHandle, path: &Path) -> Result<(), String> {
+    if path.as_os_str().is_empty() {
+        return Err("Path must not be empty.".to_string());
+    }
+    let scope = app.fs_scope();
+    if scope.is_allowed(path) {
+        return Ok(());
+    }
+    // Allow `.lboard` extension appended by pickSaveBoardFilePath when base path was dialog-selected
+    if path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.eq_ignore_ascii_case("lboard"))
+        .unwrap_or(false)
+        && scope.is_allowed(path.with_extension(""))
+    {
+        return Ok(());
+    }
+    for recent in load_recent_project_paths(app) {
+        if path_matches_or_within(Path::new(&recent), path) {
+            return Ok(());
+        }
+    }
+    Err(format!(
+        "Access denied: path is outside user-authorized scope ({})",
+        path.display()
+    ))
+}
+
 fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    if fs::symlink_metadata(path)
+        .map(|m| m.file_type().is_symlink())
+        .unwrap_or(false)
+    {
+        return Err("Refusing to write through a symbolic link.".to_string());
+    }
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent)
@@ -90,15 +213,21 @@ fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
 
 #[tauri::command]
 pub fn board_read_file_bytes(
+    app: AppHandle,
     path: String,
     rel_path: Option<String>,
 ) -> Result<tauri::ipc::Response, String> {
+    let base = Path::new(&path);
+    ensure_authorized_path(&app, base)?;
     let target = match rel_path {
-        Some(rel) if !rel.is_empty() => resolve_safe_rel_path(Path::new(&path), &rel)?,
-        _ => PathBuf::from(&path),
+        Some(rel) if !rel.is_empty() => resolve_safe_rel_path(base, &rel)?,
+        _ => base.to_path_buf(),
     };
     match fs::read(&target) {
-        Ok(bytes) => Ok(tauri::ipc::Response::new(bytes)),
+        Ok(bytes) => {
+            record_recent_project_path(&app, base);
+            Ok(tauri::ipc::Response::new(bytes))
+        }
         Err(err) if err.kind() == io::ErrorKind::NotFound => {
             Err(format!("NOT_FOUND:{}", target.display()))
         }
@@ -107,7 +236,10 @@ pub fn board_read_file_bytes(
 }
 
 #[tauri::command]
-pub fn board_write_file_bytes(request: tauri::ipc::Request<'_>) -> Result<(), String> {
+pub fn board_write_file_bytes(
+    app: AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> Result<(), String> {
     let encoded_path = request
         .headers()
         .get("x-file-path")
@@ -130,20 +262,23 @@ pub fn board_write_file_bytes(request: tauri::ipc::Request<'_>) -> Result<(), St
         None => None,
     };
 
+    let base = Path::new(&file_path);
+    ensure_authorized_path(&app, base)?;
     let target = match rel_path {
-        Some(rel) => resolve_safe_rel_path(Path::new(&file_path), &rel)?,
-        None => PathBuf::from(&file_path),
+        Some(rel) => resolve_safe_rel_path(base, &rel)?,
+        None => base.to_path_buf(),
     };
 
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
         return Err("Expected raw binary payload.".into());
     };
 
-    atomic_write_bytes(&target, bytes)
+    atomic_write_bytes(&target, bytes)?;
+    record_recent_project_path(&app, base);
+    Ok(())
 }
 
-#[tauri::command]
-pub fn board_resolve_project_dir(path: String) -> Result<String, String> {
+fn resolve_project_dir_inner(path: String) -> Result<String, String> {
     let root = Path::new(&path);
     if !root.exists() {
         return Err(format!("NOT_FOUND:{path}"));
@@ -173,7 +308,14 @@ pub fn board_resolve_project_dir(path: String) -> Result<String, String> {
 }
 
 #[tauri::command]
-pub fn board_prepare_save_dir(path: String, folder_name: String) -> Result<String, String> {
+pub fn board_resolve_project_dir(app: AppHandle, path: String) -> Result<String, String> {
+    ensure_authorized_path(&app, Path::new(&path))?;
+    let resolved = resolve_project_dir_inner(path)?;
+    record_recent_project_path(&app, Path::new(&resolved));
+    Ok(resolved)
+}
+
+fn prepare_save_dir_inner(path: String, folder_name: String) -> Result<String, String> {
     let root = Path::new(&path);
     let ends_lboard = root
         .file_name()
@@ -188,6 +330,18 @@ pub fn board_prepare_save_dir(path: String, folder_name: String) -> Result<Strin
     fs::create_dir_all(&target)
         .map_err(|e| format!("Failed to create project folder {}: {e}", target.display()))?;
     Ok(target.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+pub fn board_prepare_save_dir(
+    app: AppHandle,
+    path: String,
+    folder_name: String,
+) -> Result<String, String> {
+    ensure_authorized_path(&app, Path::new(&path))?;
+    let created = prepare_save_dir_inner(path, folder_name)?;
+    record_recent_project_path(&app, Path::new(&created));
+    Ok(created)
 }
 
 #[cfg(test)]
@@ -227,7 +381,7 @@ mod tests {
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
 
-        let created = board_prepare_save_dir(
+        let created = prepare_save_dir_inner(
             base.to_string_lossy().into_owned(),
             "Demo.lboard".into(),
         )
@@ -237,15 +391,15 @@ mod tests {
 
         // Resolving either parent dir or direct .lboard dir finds Demo.lboard
         let resolved_from_parent =
-            board_resolve_project_dir(base.to_string_lossy().into_owned()).unwrap();
+            resolve_project_dir_inner(base.to_string_lossy().into_owned()).unwrap();
         assert_eq!(Path::new(&resolved_from_parent), Path::new(&created));
 
-        let resolved_direct = board_resolve_project_dir(created.clone()).unwrap();
+        let resolved_direct = resolve_project_dir_inner(created.clone()).unwrap();
         assert_eq!(Path::new(&resolved_direct), Path::new(&created));
 
         // Preparing again on an existing project dir reuses it instead of nesting
         let reused =
-            board_prepare_save_dir(created.clone(), "Demo.lboard".into()).unwrap();
+            prepare_save_dir_inner(created.clone(), "Demo.lboard".into()).unwrap();
         assert_eq!(Path::new(&reused), Path::new(&created));
 
         let _ = fs::remove_dir_all(&base);

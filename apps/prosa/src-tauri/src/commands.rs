@@ -26,6 +26,7 @@ use luminis_core::{
 };
 use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
+use tauri_plugin_fs::FsExt;
 
 use crate::sidecar;
 use crate::snapshots::{self, RecentFileEntry, SnapshotInfo};
@@ -125,7 +126,55 @@ fn serialize_payload(document: &DocumentPayload) -> String {
     }
 }
 
+fn paths_match(a: &Path, b: &Path) -> bool {
+    if a == b {
+        return true;
+    }
+    if let (Ok(ca), Ok(cb)) = (fs::canonicalize(a), fs::canonicalize(b)) {
+        if ca == cb {
+            return true;
+        }
+    }
+    #[cfg(windows)]
+    {
+        if a.to_string_lossy().eq_ignore_ascii_case(&b.to_string_lossy()) {
+            return true;
+        }
+    }
+    false
+}
+
+fn ensure_authorized_path(
+    app: &AppHandle,
+    path: &Path,
+    allow_recent: bool,
+) -> Result<(), String> {
+    if path.as_os_str().is_empty() {
+        return Err("Path must not be empty.".to_string());
+    }
+    if app.fs_scope().is_allowed(path) {
+        return Ok(());
+    }
+    if allow_recent {
+        if let Ok(recents) = snapshots::get_recent_files(app) {
+            if recents.iter().any(|r| paths_match(Path::new(&r.path), path)) {
+                return Ok(());
+            }
+        }
+    }
+    Err(format!(
+        "Access denied: path is outside user-authorized scope ({})",
+        path.display()
+    ))
+}
+
 fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    if fs::symlink_metadata(path)
+        .map(|m| m.file_type().is_symlink())
+        .unwrap_or(false)
+    {
+        return Err("Refusing to write through a symbolic link.".to_string());
+    }
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent)
@@ -144,6 +193,7 @@ fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
 
 #[tauri::command]
 pub fn open_file(app: AppHandle, path: String) -> Result<OpenFileResult, String> {
+    ensure_authorized_path(&app, Path::new(&path), true)?;
     let raw = fs::read_to_string(&path).map_err(|e| format!("Failed to read file: {e}"))?;
     let ext = Path::new(&path)
         .extension()
@@ -207,6 +257,7 @@ pub fn save_file(
     kind: DocumentKind,
     document: DocumentPayload,
 ) -> Result<String, String> {
+    ensure_authorized_path(&app, Path::new(&path), true)?;
     let text = serialize_payload(&document);
     atomic_write_bytes(Path::new(&path), text.as_bytes())?;
 
@@ -314,7 +365,8 @@ fn filter_panel_for_compile(doc: &PanelScriptDoc, excluded: &[String]) -> PanelS
 }
 
 #[tauri::command]
-pub fn export_document(req: ExportRequest) -> Result<String, String> {
+pub fn export_document(app: AppHandle, req: ExportRequest) -> Result<String, String> {
+    ensure_authorized_path(&app, Path::new(&req.output_path), false)?;
     let filtered_doc = match &req.document {
         DocumentPayload::Screenplay(doc) => DocumentPayload::Screenplay(
             filter_screenplay_for_compile(doc, &req.excluded_scene_ids, &req.omitted_scene_ids),
@@ -469,17 +521,27 @@ pub fn compare_snapshot(
 }
 
 #[tauri::command]
-pub fn load_sidecar(path: String) -> Result<Option<LuminisSidecar>, String> {
+pub fn load_sidecar(app: AppHandle, path: String) -> Result<Option<LuminisSidecar>, String> {
+    ensure_authorized_path(&app, Path::new(&path), true)?;
     sidecar::load_sidecar(&path)
 }
 
 #[tauri::command]
-pub fn save_sidecar(path: String, data: LuminisSidecar) -> Result<Option<String>, String> {
+pub fn save_sidecar(
+    app: AppHandle,
+    path: String,
+    data: LuminisSidecar,
+) -> Result<Option<String>, String> {
+    ensure_authorized_path(&app, Path::new(&path), true)?;
     sidecar::save_sidecar(&path, &data)
 }
 
 #[tauri::command]
-pub fn open_project_folder(folder_path: String) -> Result<ProjectFolderResult, String> {
+pub fn open_project_folder(
+    app: AppHandle,
+    folder_path: String,
+) -> Result<ProjectFolderResult, String> {
+    ensure_authorized_path(&app, Path::new(&folder_path), false)?;
     let root = Path::new(&folder_path);
     if !root.is_dir() {
         return Err("Selected path is not a folder".to_string());
@@ -545,8 +607,12 @@ pub fn open_project_folder(folder_path: String) -> Result<ProjectFolderResult, S
 }
 
 #[tauri::command]
-pub fn save_binder_files(files: Vec<BinderFileEntry>) -> Result<String, String> {
+pub fn save_binder_files(
+    app: AppHandle,
+    files: Vec<BinderFileEntry>,
+) -> Result<String, String> {
     for f in &files {
+        ensure_authorized_path(&app, Path::new(&f.path), true)?;
         atomic_write_bytes(Path::new(&f.path), f.content.as_bytes())?;
     }
     Ok(Utc::now().to_rfc3339())

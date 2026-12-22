@@ -4,7 +4,7 @@ use uuid::Uuid;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
-use crate::export::fonts::{load_cover_image, CoverImageKind};
+use crate::export::fonts::{load_cover_image, sanitize_css_hex_color, CoverImageKind};
 use crate::model::{InlineRun, NovelBlock, NovelDoc};
 
 pub fn export_novel_epub(doc: &NovelDoc) -> Result<Vec<u8>, String> {
@@ -151,23 +151,11 @@ blockquote { margin: 1em 1.8em; font-style: italic; }
     } else {
         String::new()
     };
-    let bg = if doc.metadata.cover_bg.trim().is_empty() {
-        "#faf7f0"
-    } else {
-        doc.metadata.cover_bg.trim()
-    };
-    let fg = if doc.metadata.cover_text.trim().is_empty() {
-        "#1e1c1a"
-    } else {
-        doc.metadata.cover_text.trim()
-    };
-    let accent = if doc.metadata.cover_accent.trim().is_empty() {
-        "#8c4a1e"
-    } else {
-        doc.metadata.cover_accent.trim()
-    };
+    let bg = sanitize_css_hex_color(&doc.metadata.cover_bg, "#faf7f0");
+    let fg = sanitize_css_hex_color(&doc.metadata.cover_text, "#1e1c1a");
+    let accent = sanitize_css_hex_color(&doc.metadata.cover_accent, "#8c4a1e");
     let border = if doc.metadata.cover_style == "framed" {
-        format!("border: 2px solid {};", xml_esc(accent))
+        format!("border: 2px solid {accent};")
     } else {
         String::new()
     };

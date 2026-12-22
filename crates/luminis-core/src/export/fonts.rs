@@ -208,7 +208,7 @@ pub fn draw_watermark(
 
 pub fn parse_hex_color(hex_str: &str, default: rgb::Color) -> rgb::Color {
     let clean = hex_str.trim().trim_start_matches('#');
-    if clean.len() == 6 {
+    if clean.len() == 6 && clean.is_ascii() {
         if let (Ok(r), Ok(g), Ok(b)) = (
             u8::from_str_radix(&clean[0..2], 16),
             u8::from_str_radix(&clean[2..4], 16),
@@ -220,6 +220,21 @@ pub fn parse_hex_color(hex_str: &str, default: rgb::Color) -> rgb::Color {
     default
 }
 
+/// Validates that `raw` is a strict CSS hex color (`#RGB` or `#RRGGBB`),
+/// returning `default` otherwise to prevent CSS injection in generated XHTML.
+pub fn sanitize_css_hex_color<'a>(raw: &'a str, default: &'a str) -> &'a str {
+    let trimmed = raw.trim();
+    if let Some(hex) = trimmed.strip_prefix('#') {
+        if (hex.len() == 3 || hex.len() == 6) && hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return trimmed;
+        }
+    }
+    default
+}
+
+const MAX_COVER_IMAGE_BYTES: usize = 16 * 1024 * 1024;
+const MAX_COVER_DATA_URI_LEN: usize = (MAX_COVER_IMAGE_BYTES * 4) / 3 + 256;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum CoverImageKind {
     Png,
@@ -227,42 +242,44 @@ pub enum CoverImageKind {
     Webp,
 }
 
+fn detect_cover_image_kind(bytes: &[u8]) -> Option<CoverImageKind> {
+    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some(CoverImageKind::Png)
+    } else if bytes.starts_with(b"\xFF\xD8\xFF") {
+        Some(CoverImageKind::Jpeg)
+    } else if bytes.len() >= 12 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
+        Some(CoverImageKind::Webp)
+    } else {
+        None
+    }
+}
+
+/// Decodes an embedded `data:image/(png|jpeg|webp);base64,...` cover image.
+/// Arbitrary filesystem paths from untrusted document frontmatter are intentionally
+/// rejected to prevent local file exfiltration and SMB/UNC network leaks.
 pub fn load_cover_image(spec: &str) -> Option<(Vec<u8>, CoverImageKind)> {
     let trimmed = spec.trim();
-    if trimmed.is_empty() {
+    if trimmed.is_empty() || trimmed.len() > MAX_COVER_DATA_URI_LEN {
         return None;
     }
-    if let Some(rest) = trimmed.strip_prefix("data:") {
-        let (header, b64) = rest.split_once(";base64,")?;
-        let kind = if header.contains("png") {
-            CoverImageKind::Png
-        } else if header.contains("jpeg") || header.contains("jpg") {
-            CoverImageKind::Jpeg
-        } else if header.contains("webp") {
-            CoverImageKind::Webp
-        } else {
-            return None;
-        };
-        let bytes = base64::engine::general_purpose::STANDARD
-            .decode(b64.trim())
-            .ok()?;
-        return Some((bytes, kind));
-    }
-
-    let bytes = std::fs::read(trimmed).ok()?;
-    let lower = trimmed.to_ascii_lowercase();
-    let kind = if lower.ends_with(".png") {
-        CoverImageKind::Png
-    } else if lower.ends_with(".jpg") || lower.ends_with(".jpeg") {
-        CoverImageKind::Jpeg
-    } else if lower.ends_with(".webp") {
-        CoverImageKind::Webp
-    } else if bytes.starts_with(b"\x89PNG") {
-        CoverImageKind::Png
-    } else if bytes.starts_with(b"\xFF\xD8") {
-        CoverImageKind::Jpeg
-    } else {
-        return None;
+    let rest = trimmed.strip_prefix("data:")?;
+    let (header, b64) = rest.split_once(";base64,")?;
+    let header_lower = header.to_ascii_lowercase();
+    let expected_kind = match header_lower.as_str() {
+        "image/png" => CoverImageKind::Png,
+        "image/jpeg" | "image/jpg" => CoverImageKind::Jpeg,
+        "image/webp" => CoverImageKind::Webp,
+        _ => return None,
     };
-    Some((bytes, kind))
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(b64.trim())
+        .ok()?;
+    if bytes.is_empty() || bytes.len() > MAX_COVER_IMAGE_BYTES {
+        return None;
+    }
+    let actual_kind = detect_cover_image_kind(&bytes)?;
+    if actual_kind != expected_kind {
+        return None;
+    }
+    Some((bytes, actual_kind))
 }

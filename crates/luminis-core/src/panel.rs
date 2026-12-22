@@ -79,8 +79,11 @@ pub fn parse_panel_markdown(raw: &str) -> PanelScriptDoc {
             continue;
         }
 
-        if t.starts_with("<!--") && t.ends_with("-->") {
-            let inner = t[4..t.len() - 3].trim();
+        if let Some(inner) = t
+            .strip_prefix("<!--")
+            .and_then(|s| s.strip_suffix("-->"))
+            .map(str::trim)
+        {
             if let Some(hook) = inner.strip_prefix("hook:") {
                 if let Some(c) = containers.last_mut() {
                     c.hook = Some(hook.trim().to_string());

@@ -130,8 +130,16 @@ pub fn save_snapshot(
     Ok(Some(info))
 }
 
+pub fn is_valid_snapshot_id(snapshot_id: &str) -> bool {
+    !snapshot_id.is_empty()
+        && !snapshot_id.contains("..")
+        && snapshot_id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+}
+
 pub fn read_snapshot(app: &AppHandle, doc_path: &str, snapshot_id: &str) -> Result<String, String> {
-    if snapshot_id.contains("..") || snapshot_id.contains('/') || snapshot_id.contains('\\') {
+    if !is_valid_snapshot_id(snapshot_id) {
         return Err("Invalid snapshot id".to_string());
     }
     let dir = snapshots_dir_for(app, doc_path)?;
@@ -188,4 +196,19 @@ pub fn get_recent_files(app: &AppHandle) -> Result<Vec<RecentFileEntry>, String>
         .into_iter()
         .filter(|e| Path::new(&e.path).exists())
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_id_validation_blocks_traversal_and_drive_prefixes() {
+        assert!(is_valid_snapshot_id("20260401T120000.123Z"));
+        assert!(!is_valid_snapshot_id(""));
+        assert!(!is_valid_snapshot_id("../escape"));
+        assert!(!is_valid_snapshot_id("a/b"));
+        assert!(!is_valid_snapshot_id("a\\b"));
+        assert!(!is_valid_snapshot_id("C:escape"));
+    }
 }

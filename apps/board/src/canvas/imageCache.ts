@@ -17,12 +17,24 @@ export function subscribeImageCache(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
+const SAFE_IMAGE_SRC_RE =
+  /^(?:blob:|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i;
+
+/**
+ * Only allows local `blob:` URLs or raster `data:image/*;base64,` URIs.
+ * Blocks external `http:`/`https:`, `file:`, and active `image/svg+xml` URLs
+ * from untrusted `.lboard` projects.
+ */
+export function isSafeImageSrc(src: string): boolean {
+  return typeof src === "string" && SAFE_IMAGE_SRC_RE.test(src.trim());
+}
+
 /**
  * Returns a decoded HTMLImageElement synchronously if already cached,
  * or kicks off decoding and notifies listeners when ready.
  */
 export function getCachedImage(src: string): HTMLImageElement | null {
-  if (!src) return null;
+  if (!src || !isSafeImageSrc(src)) return null;
   const existing = imageCache.get(src);
   if (existing) {
     return existing.complete && existing.naturalWidth > 0 ? existing : null;
@@ -61,7 +73,11 @@ export async function preloadProjectImages(
     for (const panel of scene.panels) {
       for (const layer of panel.layers) {
         for (const stroke of layer.strokes) {
-          if (stroke.kind === "image" && stroke.image?.src) {
+          if (
+            stroke.kind === "image" &&
+            stroke.image?.src &&
+            isSafeImageSrc(stroke.image.src)
+          ) {
             urls.add(stroke.image.src);
           }
         }

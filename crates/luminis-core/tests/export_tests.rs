@@ -329,3 +329,34 @@ fn panel_script_comic_and_webtoon_pdf_export_work_end_to_end() {
     assert!(webtoon_pdf.starts_with(b"%PDF-"));
     assert!(webtoon_pdf.len() > 2000);
 }
+
+#[test]
+fn security_regressions_parsers_and_exporters() {
+    // 1. Overlapping HTML comment delimiters must not panic in novel or panel parsers
+    let novel_with_short_comments = "---\ntitle: Edge\ncover_bg: 日本\ncover_text: ééé\ncover_accent: red;background-image:url(https://evil.example)\ncover_image: /etc/passwd\n---\n\n<!-->\n<!--->\nParagraph text.\n";
+    let novel_doc = parse_novel_markdown(novel_with_short_comments);
+    assert!(!novel_doc.blocks.is_empty());
+
+    let panel_with_short_comments = "---\nformat: comic\ntitle: Edge\n---\n\n# PAGE 1\n<!-->\n<!--->\n## Panel 1 [Wide | Standard]\nVisual description.\n";
+    let panel_doc = parse_panel_markdown(panel_with_short_comments);
+    assert_eq!(panel_doc.containers.len(), 1);
+
+    // 2. Non-ASCII 6-byte cover colors must not panic during PDF export
+    let pdf_bytes = export_novel_pdf(&novel_doc, NovelLayout::Book)
+        .expect("novel PDF should handle non-ASCII cover colors without panicking");
+    assert!(pdf_bytes.starts_with(b"%PDF-"));
+
+    // 3. EPUB export must reject filesystem cover_image paths and sanitize CSS colors
+    let epub_bytes = export_novel_epub(&novel_doc).expect("EPUB should build safely");
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(epub_bytes)).expect("valid EPUB zip");
+    assert!(zip.by_name("OEBPS/cover.png").is_err());
+    assert!(zip.by_name("OEBPS/cover.jpg").is_err());
+
+    let mut title_xhtml = String::new();
+    zip.by_name("OEBPS/title.xhtml")
+        .expect("title.xhtml exists")
+        .read_to_string(&mut title_xhtml)
+        .unwrap();
+    assert!(!title_xhtml.contains("evil.example"));
+    assert!(title_xhtml.contains("background:#faf7f0;color:#1e1c1a;"));
+}

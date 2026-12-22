@@ -10,7 +10,7 @@ import {
   resolveNativeProjectDir,
   writeNativeFileBytes,
 } from "../bridge/tauriBridge";
-import { preloadProjectImages } from "../canvas/imageCache";
+import { isSafeImageSrc, preloadProjectImages } from "../canvas/imageCache";
 import { sanitizeFilename } from "../export/frameRenderer";
 import { saveExportBytes } from "../export/saveFile";
 import {
@@ -127,6 +127,9 @@ function guessImageExt(src: string, name?: string): string {
 }
 
 async function srcToBytes(src: string): Promise<Uint8Array | null> {
+  if (!isSafeImageSrc(src)) {
+    return null;
+  }
   try {
     const resp = await fetch(src);
     const buf = await resp.arrayBuffer();
@@ -741,11 +744,23 @@ async function hydrateProjectFromReader(
                 imageAssetCache.set(stroke.image.assetFile, dataUrl);
               }
             }
+            const fallbackSrc =
+              stroke.image.src && isSafeImageSrc(stroke.image.src)
+                ? stroke.image.src
+                : "";
             hydratedStrokes.push({
               ...stroke,
               image: {
                 ...stroke.image,
-                src: dataUrl || stroke.image.src || "",
+                src: dataUrl || fallbackSrc,
+              },
+            });
+          } else if (stroke.kind === "image" && stroke.image) {
+            hydratedStrokes.push({
+              ...stroke,
+              image: {
+                ...stroke.image,
+                src: isSafeImageSrc(stroke.image.src) ? stroke.image.src : "",
               },
             });
           } else {
