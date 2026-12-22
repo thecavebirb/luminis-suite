@@ -215,9 +215,14 @@ export function App() {
       },
       {
         id: "open-file",
-        label: "Open File (.fountain / .md / .fdx)",
+        label: "Open File (.fountain / .md / .fdx / .docx)",
         shortcut: "Ctrl+O",
         run: () => store.openFromDisk(),
+      },
+      {
+        id: "import-docx",
+        label: "Import Word Document (.docx)",
+        run: () => store.importDocxFromDisk(),
       },
       {
         id: "open-folder-binder",
@@ -423,6 +428,7 @@ export function App() {
           onOpenFile={store.openFromDisk}
           onOpenFolder={store.openProjectFolder}
           onImportFdx={store.importFdxFromDisk}
+          onImportDocx={store.importDocxFromDisk}
           onOpenRecent={store.openRecent}
         />
       ) : (
@@ -932,6 +938,7 @@ export function App() {
         onOpenFile={store.openFromDisk}
         onOpenFolder={store.openProjectFolder}
         onImportFdx={store.importFdxFromDisk}
+          onImportDocx={store.importDocxFromDisk}
       />
 
       <UpdateBanner

@@ -1,7 +1,9 @@
 import {
   BookOpen,
+  Clapperboard,
   FileCode2,
   FilePlus,
+  FileText,
   FolderOpen,
   FolderTree,
   LayoutPanelTop,
@@ -21,6 +23,7 @@ interface NewFileModalProps {
   onOpenFile: () => void;
   onOpenFolder: () => void;
   onImportFdx: () => void;
+  onImportDocx: () => void;
 }
 
 export function NewFileModal({
@@ -30,6 +33,7 @@ export function NewFileModal({
   onOpenFile,
   onOpenFolder,
   onImportFdx,
+  onImportDocx,
 }: NewFileModalProps) {
   if (!open) return null;
 
@@ -65,7 +69,14 @@ export function NewFileModal({
                 <FilePlus size={16} style={{ color: "var(--accent)" }} />
                 <div>
                   <strong>Screenplay</strong>
-                  <span>WGA Courier 12pt · Film &amp; TV</span>
+                  <span>WGA Courier 12pt · Feature Film</span>
+                </div>
+              </button>
+              <button className="quick-file-row" onClick={() => pick("single_cam")}>
+                <Clapperboard size={16} style={{ color: "var(--accent)" }} />
+                <div>
+                  <strong>Single-Cam TV Script</strong>
+                  <span>Teleplay · Teaser &amp; Act Breaks</span>
                 </div>
               </button>
               <button className="quick-file-row" onClick={() => pick("stageplay")}>
@@ -178,6 +189,17 @@ export function NewFileModal({
             >
               <FileCode2 size={14} />
               <span>Import .fdx</span>
+            </button>
+            <button
+              className="tool-btn"
+              style={{ border: "1px solid var(--border-subtle)" }}
+              onClick={() => {
+                onClose();
+                onImportDocx();
+              }}
+            >
+              <FileText size={14} />
+              <span>Import .docx</span>
             </button>
           </div>
         </div>

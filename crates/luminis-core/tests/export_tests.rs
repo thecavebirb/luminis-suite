@@ -1,5 +1,6 @@
 use std::io::{Cursor, Read};
 
+use luminis_core::docx::import_docx;
 use luminis_core::export::{
     export_novel_docx, export_novel_epub, export_novel_pdf, export_novel_pdf_with_options,
     export_panel_pdf, export_panel_pdf_with_options, export_screenplay_docx,
@@ -359,4 +360,120 @@ fn security_regressions_parsers_and_exporters() {
         .unwrap();
     assert!(!title_xhtml.contains("evil.example"));
     assert!(title_xhtml.contains("background:#faf7f0;color:#1e1c1a;"));
+}
+
+#[test]
+fn docx_import_roundtrips_novel_and_screenplay_and_word_styles() {
+    use luminis_core::{DocumentKind, DocumentPayload, InlineRun, NovelBlock, ScreenplayBlock};
+    use std::io::Write;
+    use zip::write::SimpleFileOptions;
+    use zip::{CompressionMethod, ZipWriter};
+
+    // 1. Novel DOCX round-trip
+    let novel = parse_novel_markdown(SAMPLE_NOVEL);
+    let novel_docx = export_novel_docx(&novel, NovelLayout::Book).expect("novel DOCX builds");
+    let (kind, payload) = import_docx(&novel_docx).expect("novel DOCX imports");
+    assert_eq!(kind, DocumentKind::Novel);
+    match payload {
+        DocumentPayload::Novel(doc) => {
+            assert_eq!(doc.metadata.title, "Glass Harbor");
+            assert_eq!(doc.metadata.author, "Clara Lin");
+            assert!(doc.blocks.iter().any(|b| matches!(
+                b,
+                NovelBlock::ChapterHeading { text, .. } if text.contains("Chapter 1")
+            )));
+            assert!(doc.blocks.iter().any(|b| matches!(b, NovelBlock::SceneBreak { .. })));
+            let has_bold_heavy = doc.blocks.iter().any(|b| match b {
+                NovelBlock::Paragraph { runs, .. } => runs.iter().any(|r| {
+                    matches!(r, InlineRun::Text { text, bold: true, .. } if text.contains("heavy"))
+                }),
+                _ => false,
+            });
+            assert!(has_bold_heavy, "inline bold run should be preserved");
+        }
+        _ => panic!("expected Novel payload"),
+    }
+
+    // 2. Screenplay DOCX round-trip (including Dual Dialogue table)
+    let sp = parse_fountain(SAMPLE_FOUNTAIN);
+    let sp_docx = export_screenplay_docx(&sp, PaperSize::UsLetter).expect("screenplay DOCX builds");
+    let (sp_kind, sp_payload) = import_docx(&sp_docx).expect("screenplay DOCX imports");
+    assert_eq!(sp_kind, DocumentKind::Screenplay);
+    match sp_payload {
+        DocumentPayload::Screenplay(doc) => {
+            assert!(doc
+                .title_page
+                .iter()
+                .any(|e| e.key.eq_ignore_ascii_case("title")
+                    && e.values.iter().any(|v| v.contains("THE LIGHTHOUSE KEEPER"))));
+            assert!(doc.blocks.iter().any(|b| matches!(
+                b,
+                ScreenplayBlock::SceneHeading { scene_number: Some(n), .. } if n == "1"
+            )));
+            assert!(doc
+                .blocks
+                .iter()
+                .any(|b| matches!(b, ScreenplayBlock::DualDialogue { .. })));
+        }
+        _ => panic!("expected Screenplay payload"),
+    }
+
+    // 3. Generic Microsoft Word DOCX with Heading1, Heading2, Quote, core.xml, and tracked <w:del>
+    let mut buf = Cursor::new(Vec::new());
+    {
+        let mut zip = ZipWriter::new(&mut buf);
+        let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        zip.start_file("docProps/core.xml", opts).unwrap();
+        zip.write_all(
+            br#"<?xml version="1.0" encoding="UTF-8"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>Northern Lights</dc:title>
+  <dc:creator>Ada Lovelace</dc:creator>
+</cp:coreProperties>"#,
+        )
+        .unwrap();
+        zip.start_file("word/document.xml", opts).unwrap();
+        zip.write_all(
+            br#"<?xml version="1.0" encoding="UTF-8"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Chapter One</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t>The Observatory</w:t></w:r></w:p>
+    <w:p>
+      <w:r><w:t>The snow fell </w:t></w:r>
+      <w:r><w:rPr><w:i/></w:rPr><w:t>quietly</w:t></w:r>
+      <w:del><w:r><w:delText>LOUDLY</w:delText></w:r></w:del>
+      <w:r><w:t>.</w:t></w:r>
+    </w:p>
+    <w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr><w:r><w:t>Look up.</w:t></w:r></w:p>
+  </w:body>
+</w:document>"#,
+        )
+        .unwrap();
+        zip.finish().unwrap();
+    }
+    let (w_kind, w_payload) = import_docx(&buf.into_inner()).expect("Word DOCX imports");
+    assert_eq!(w_kind, DocumentKind::Novel);
+    match w_payload {
+        DocumentPayload::Novel(doc) => {
+            assert_eq!(doc.metadata.title, "Northern Lights");
+            assert_eq!(doc.metadata.author, "Ada Lovelace");
+            assert!(matches!(doc.blocks[0], NovelBlock::ChapterHeading { ref text, .. } if text == "Chapter One"));
+            assert!(matches!(doc.blocks[1], NovelBlock::SceneHeading { ref text, .. } if text == "The Observatory"));
+            assert!(matches!(doc.blocks[3], NovelBlock::BlockQuote { .. }));
+            if let NovelBlock::Paragraph { ref runs, .. } = doc.blocks[2] {
+                let joined: String = runs
+                    .iter()
+                    .filter_map(|r| match r {
+                        InlineRun::Text { text, .. } => Some(text.as_str()),
+                        _ => None,
+                    })
+                    .collect();
+                assert_eq!(joined, "The snow fell quietly.");
+            } else {
+                panic!("expected Paragraph at index 2");
+            }
+        }
+        _ => panic!("expected Novel payload"),
+    }
 }

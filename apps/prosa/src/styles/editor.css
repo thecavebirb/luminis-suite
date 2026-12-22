@@ -470,6 +470,15 @@
 
 /* ================= SCRIPT FORMAT PROFILES ================= */
 
+/* Single-Cam TV Teleplay */
+.screenplay-sheet.format-single_cam .sp-centered {
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-top: 24px;
+  margin-bottom: 18px;
+}
+
 /* Stageplay (Dramatists Guild) */
 .screenplay-sheet.format-stageplay {
   font-family: var(--font-book);

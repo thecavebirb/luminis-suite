@@ -1,4 +1,5 @@
 pub mod diff;
+pub mod docx;
 pub mod export;
 pub mod fdx;
 pub mod fountain;

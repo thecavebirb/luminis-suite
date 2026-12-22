@@ -3,6 +3,7 @@ use std::path::Path;
 
 use chrono::Utc;
 use luminis_core::diff::{diff_text_redline, RedlineDiff};
+use luminis_core::docx::import_docx;
 use luminis_core::export::{
     export_novel_docx, export_novel_epub, export_novel_pdf_with_options,
     export_panel_pdf_with_options, export_screenplay_docx, export_screenplay_pdf_with_options,
@@ -194,12 +195,26 @@ fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
 #[tauri::command]
 pub fn open_file(app: AppHandle, path: String) -> Result<OpenFileResult, String> {
     ensure_authorized_path(&app, Path::new(&path), true)?;
-    let raw = fs::read_to_string(&path).map_err(|e| format!("Failed to read file: {e}"))?;
     let ext = Path::new(&path)
         .extension()
         .and_then(|s| s.to_str())
         .unwrap_or("")
         .to_ascii_lowercase();
+
+    if ext == "docx" {
+        let bytes = fs::read(&path).map_err(|e| format!("Failed to read .docx file: {e}"))?;
+        let (kind, payload) = import_docx(&bytes)?;
+        let title = infer_title(&path, &payload);
+        // Imported DOCX has path: None so saving prompts for a .md or .fountain target instead of overwriting .docx
+        return Ok(OpenFileResult {
+            path: None,
+            kind,
+            title,
+            document: payload,
+        });
+    }
+
+    let raw = fs::read_to_string(&path).map_err(|e| format!("Failed to read file: {e}"))?;
 
     if ext == "fdx" {
         let doc = import_fdx(&raw)?;

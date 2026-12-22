@@ -10,6 +10,7 @@ import { nextPanelId } from "../editor/panel/panelSerializer";
 
 export type ManuscriptTemplateId =
   | "screenplay"
+  | "single_cam"
   | "stageplay"
   | "multicam"
   | "audio_drama"
@@ -22,7 +23,7 @@ export type ManuscriptTemplateId =
 export function getScriptFormatFromDoc(doc: ScreenplayDoc): ScriptFormat {
   const entry = doc.title_page.find((e) => e.key.toLowerCase() === "format");
   const v = entry?.values[0]?.trim().toLowerCase();
-  if (v === "stageplay" || v === "multicam" || v === "audio_drama") return v;
+  if (v === "single_cam" || v === "stageplay" || v === "multicam" || v === "audio_drama") return v;
   return "screenplay";
 }
 
@@ -35,6 +36,77 @@ export function setScriptFormatOnDoc(doc: ScreenplayDoc, fmt: ScriptFormat): Scr
 }
 
 export function makeScriptTemplate(fmt: ScriptFormat): ScreenplayDoc {
+  if (fmt === "single_cam") {
+    return {
+      title_page: [
+        { key: "Title", values: ["UNTITLED SERIES"] },
+        { key: "Episode", values: ['"PILOT"'] },
+        { key: "Credit", values: ["Written by"] },
+        { key: "Author", values: [""] },
+        { key: "Format", values: ["single_cam"] },
+      ],
+      blocks: [
+        {
+          type: "centered",
+          id: "sc-1",
+          runs: [{ kind: "text", text: "TEASER" }],
+        },
+        {
+          type: "scene_heading",
+          id: "sc-2",
+          runs: [{ kind: "text", text: "INT. PRECINCT BULLPEN - NIGHT" }],
+          scene_number: "1",
+        },
+        {
+          type: "action",
+          id: "sc-3",
+          runs: [
+            {
+              kind: "text",
+              text: "Fluorescent lights hum over empty desks. Rain streaks the corner window. DETECTIVE REYES (30s) stares at a pinned crime-scene photo.",
+            },
+          ],
+        },
+        { type: "character", id: "sc-4", name: "REYES" },
+        {
+          type: "dialogue",
+          id: "sc-5",
+          runs: [
+            {
+              kind: "text",
+              text: "Same stamp on the back of every envelope. Someone wanted us to find it.",
+            },
+          ],
+        },
+        {
+          type: "centered",
+          id: "sc-6",
+          runs: [{ kind: "text", text: "END OF TEASER" }],
+        },
+        {
+          type: "page_break",
+          id: "sc-7",
+        },
+        {
+          type: "centered",
+          id: "sc-8",
+          runs: [{ kind: "text", text: "ACT ONE" }],
+        },
+        {
+          type: "scene_heading",
+          id: "sc-9",
+          runs: [{ kind: "text", text: "EXT. HARBOR PIER - DAWN" }],
+          scene_number: "2",
+        },
+        {
+          type: "action",
+          id: "sc-10",
+          runs: [{ kind: "text", text: "" }],
+        },
+      ],
+    };
+  }
+
   if (fmt === "stageplay") {
     return {
       title_page: [

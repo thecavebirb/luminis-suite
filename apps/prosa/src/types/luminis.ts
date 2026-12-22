@@ -1,5 +1,5 @@
 export type DocumentKind = "screenplay" | "novel" | "panel";
-export type ScriptFormat = "screenplay" | "stageplay" | "multicam" | "audio_drama";
+export type ScriptFormat = "screenplay" | "single_cam" | "stageplay" | "multicam" | "audio_drama";
 export type PanelFormat = "comic" | "webtoon";
 export type PaperSize = "us_letter" | "a4";
 export type NovelLayout = "book" | "shunn" | "flow" | "short_story" | "web_novel";

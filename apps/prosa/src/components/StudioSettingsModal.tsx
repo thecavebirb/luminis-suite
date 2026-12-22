@@ -618,6 +618,7 @@ export function StudioSettingsModal({
                         {(
                           [
                             ["screenplay", "Screenplay (WGA)"],
+                            ["single_cam", "Single-Cam TV"],
                             ["stageplay", "Stageplay (Theater)"],
                             ["multicam", "Multi-Cam Sitcom"],
                             ["audio_drama", "Audio Drama / Podcast"],

@@ -3,6 +3,7 @@ import {
   BookOpen,
   FileCode2,
   FilePlus,
+  FileText,
   FolderOpen,
   FolderTree,
 } from "lucide-react";
@@ -17,6 +18,7 @@ interface WelcomeViewProps {
   onOpenFile: () => void;
   onOpenFolder: () => void;
   onImportFdx: () => void;
+  onImportDocx: () => void;
   onOpenRecent: (path: string) => void;
 }
 
@@ -28,6 +30,7 @@ export function WelcomeView({
   onOpenFile,
   onOpenFolder,
   onImportFdx,
+  onImportDocx,
   onOpenRecent,
 }: WelcomeViewProps) {
   return (
@@ -79,7 +82,7 @@ export function WelcomeView({
             <div className="welcome-formats-left">
               <strong>More Formats…</strong>
               <span>
-                Stageplay · Multi-Cam · Audio Drama · Short Story · Web Novel · Comic · Webtoon
+                Single-Cam TV · Stageplay · Multi-Cam · Audio Drama · Short Story · Web Novel · Comic · Webtoon
               </span>
             </div>
             <ArrowRight size={14} className="welcome-arrow" />
@@ -97,6 +100,10 @@ export function WelcomeView({
             <button className="tool-btn welcome-sec-btn" onClick={onImportFdx}>
               <FileCode2 size={14} />
               <span>Import .fdx</span>
+            </button>
+            <button className="tool-btn welcome-sec-btn" onClick={onImportDocx}>
+              <FileText size={14} />
+              <span>Import .docx</span>
             </button>
           </div>
 

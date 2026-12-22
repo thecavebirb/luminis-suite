@@ -5,6 +5,7 @@ import {
   parseFountainBrowser,
   parseNovelMarkdownBrowser,
 } from "./browserParsers";
+import { parseDocxBrowser } from "./docxImporter";
 import {
   isPanelScriptMarkdown,
   parsePanelMarkdown,
@@ -41,6 +42,25 @@ export interface OpenFileResult {
   kind: DocumentKind;
   title: string;
   document: DocumentPayload;
+}
+
+function browserPickFile(
+  accept: string
+): Promise<{ name: string; file: File } | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = accept;
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) {
+        resolve(null);
+        return;
+      }
+      resolve({ name: file.name, file });
+    };
+    input.click();
+  });
 }
 
 function browserPickTextFile(accept: string): Promise<{ name: string; text: string } | null> {
@@ -114,6 +134,29 @@ export async function pickAndImportFdx(): Promise<OpenFileResult | null> {
   return invoke<OpenFileResult>("open_file", { path: selected });
 }
 
+export async function pickAndImportDocx(): Promise<OpenFileResult | null> {
+  if (!isTauriEnv()) {
+    const picked = await browserPickFile(".docx");
+    if (!picked) return null;
+    const buffer = await picked.file.arrayBuffer();
+    const parsed = await parseDocxBrowser(buffer, picked.name);
+    return {
+      path: null,
+      kind: parsed.kind,
+      title: parsed.title,
+      document: parsed.document,
+    };
+  }
+  const selected = await dialogOpen({
+    multiple: false,
+    filters: [{ name: "Microsoft Word", extensions: ["docx"] }],
+  });
+  if (!selected || typeof selected !== "string") {
+    return null;
+  }
+  return invoke<OpenFileResult>("open_file", { path: selected });
+}
+
 export interface ExportRequest {
   kind: DocumentKind;
   format: "pdf" | "fdx" | "epub" | "docx" | "fountain" | "markdown" | "txt";
@@ -131,28 +174,39 @@ export interface ExportRequest {
 
 export async function pickAndOpenFile(): Promise<OpenFileResult | null> {
   if (!isTauriEnv()) {
-    const picked = await browserPickTextFile(".fountain,.md,.markdown,.fdx");
+    const picked = await browserPickFile(".fountain,.md,.markdown,.fdx,.docx");
     if (!picked) return null;
     const lower = picked.name.toLowerCase();
+    if (lower.endsWith(".docx")) {
+      const buffer = await picked.file.arrayBuffer();
+      const parsed = await parseDocxBrowser(buffer, picked.name);
+      return {
+        path: null,
+        kind: parsed.kind,
+        title: parsed.title,
+        document: parsed.document,
+      };
+    }
+    const text = await picked.file.text();
     if (lower.endsWith(".fdx")) {
-      const doc = parseFdxBrowser(picked.text);
+      const doc = parseFdxBrowser(text);
       const title =
         doc.title_page.find((e) => e.key.toLowerCase() === "title")?.values[0] ||
         picked.name.replace(/\.fdx$/i, "");
       return { path: null, kind: "screenplay", title, document: { kind: "screenplay", doc } };
     }
     if (lower.endsWith(".md") || lower.endsWith(".markdown")) {
-      if (isPanelScriptMarkdown(picked.text)) {
-        const doc = parsePanelMarkdown(picked.text);
+      if (isPanelScriptMarkdown(text)) {
+        const doc = parsePanelMarkdown(text);
         const title = doc.title.trim() || picked.name.replace(/\.(md|markdown)$/i, "");
         return { path: picked.name, kind: "panel", title, document: { kind: "panel", doc } };
       }
-      const doc = parseNovelMarkdownBrowser(picked.text);
+      const doc = parseNovelMarkdownBrowser(text);
       const title =
         doc.metadata.title.trim() || picked.name.replace(/\.(md|markdown)$/i, "");
       return { path: picked.name, kind: "novel", title, document: { kind: "novel", doc } };
     }
-    const doc = parseFountainBrowser(picked.text);
+    const doc = parseFountainBrowser(text);
     const title =
       doc.title_page.find((e) => e.key.toLowerCase() === "title")?.values[0] ||
       picked.name.replace(/\.fountain$/i, "");
@@ -168,7 +222,7 @@ export async function pickAndOpenFile(): Promise<OpenFileResult | null> {
     filters: [
       {
         name: "Screenplays & Novels",
-        extensions: ["fountain", "md", "markdown", "fdx"],
+        extensions: ["fountain", "md", "markdown", "fdx", "docx"],
       },
     ],
   });

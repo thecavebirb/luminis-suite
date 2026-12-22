@@ -9,6 +9,7 @@ import {
   listSnapshots,
   loadSidecar,
   openFileByPath,
+  pickAndImportDocx,
   pickAndImportFdx,
   pickAndOpenFile,
   pickAndOpenProjectFolder,
@@ -464,6 +465,7 @@ export function useWorkspaceStore() {
 
     if (
       template === "screenplay" ||
+      template === "single_cam" ||
       template === "stageplay" ||
       template === "multicam" ||
       template === "audio_drama"
@@ -471,7 +473,9 @@ export function useWorkspaceStore() {
       kind = "screenplay";
       doc = makeScriptTemplate(template);
       title =
-        template === "stageplay"
+        template === "single_cam"
+          ? "Untitled Teleplay"
+          : template === "stageplay"
           ? "Untitled Stageplay"
           : template === "multicam"
           ? "Untitled Sitcom"
@@ -574,6 +578,34 @@ export function useWorkspaceStore() {
       notify(`Could not open file: ${String(e)}`);
     }
   }, [notify, tabs]);
+
+  const importDocxFromDisk = useCallback(async () => {
+    try {
+      const res = await pickAndImportDocx();
+      if (!res) return;
+      const tab: OpenDocumentTab = {
+        tabId: nextTabId(),
+        path: null,
+        title: `${res.title} (Imported)`,
+        kind: res.kind,
+        doc: res.document.doc,
+        dirty: true,
+        lastSavedAt: null,
+        version: 1,
+        sidecar: createDefaultSidecar(),
+      };
+      setTabs((prev) => [...prev, tab]);
+      setActiveTabId(tab.tabId);
+      setViewMode("page");
+      notify(
+        res.kind === "screenplay"
+          ? "Imported Word (.docx) screenplay"
+          : "Imported Word (.docx) document"
+      );
+    } catch (e) {
+      notify(`Word (.docx) import failed: ${String(e)}`);
+    }
+  }, [notify]);
 
   const importFdxFromDisk = useCallback(async () => {
     try {
@@ -1617,6 +1649,7 @@ export function useWorkspaceStore() {
     openNewTemplate,
     openSampleDoc,
     openFromDisk,
+    importDocxFromDisk,
     importFdxFromDisk,
     openRecent,
     saveActiveDoc,
